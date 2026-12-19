@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limo-Imperium 3D</title>
+<meta name="claude:search" content="Limo-Imperium 3D ist ein Wirtschaftsspiel im Stil von Lemonade Tycoon: Man führt einen Limonadenstand, kauft Zutaten, stellt Rezept und Preis ein und verkauft in acht Stadtteilen. Wetter, Nachrichten, Upgrades, Personal und Werbung beeinflussen die Kunden. Bunte 3D-Low-Poly-Grafik aus der Vogelperspektive, drehbare Kamera.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+
+<div id="loader">
+  <div class="card" style="text-align:center">
+    <div class="logo">🍋</div>
+    <h1>Limo-Imperium 3D</h1>
+    <p id="loadTxt">Lade Welt …</p>
+    <div class="bar y big"><i id="loadBar"></i></div>
+  </div>
+</div>
+
+<div id="menu" class="hidden">
+  <div class="card">
+    <div class="row"><div class="logo">🍋</div><div><h1>Limo-Imperium 3D</h1><p>Baue dein Limonaden-Imperium auf – vom Gartenzaun bis zum Jahrmarkt.</p></div></div>
+    <label for="bizName">Name deines Stands</label>
+    <input id="bizName" type="text" maxlength="22" value="Omas Limo" autocomplete="off">
+    <label>Spielmodus</label>
+    <div class="modes">
+      <button id="mCareer" class="on" type="button">♾️ Karriere<small>Ohne Zeitlimit</small></button>
+      <button id="mChallenge" type="button">🏁 Challenge<small>30 Tage, so viel Geld wie möglich</small></button>
+    </div>
+    <div class="row" style="margin-top:16px"><button id="btnStart" class="primary" type="button">Spiel starten</button><button id="btnContinue" type="button" class="hidden">Fortsetzen</button></div>
+    <div class="help">Ziehen = Kamera drehen · Mausrad / Pinch = Zoom · Leertaste = Pause · 1/2/3 = Tempo<br>Tipp: Mit warmem Wetter schmeckt mehr Eis, bei Kälte weniger. Zufriedene Kunden machen dich beliebt!</div>
+  </div>
+</div>
+
+<div id="top" class="hidden"></div>
+<div id="ticker"></div>
+<div id="planner" class="hidden">
+  <div id="planHead"></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="planBody"></div>
+  <div id="planFoot"></div>
+</div>
+
+<div id="hud" class="hidden">
+  <div class="row sp"><b id="clock">09:00</b><span id="sold">AUSVERKAUFT</span>
+    <span class="row"><button class="sm" id="bPause" type="button">⏸</button><button class="sm" data-sp="1" type="button">1×</button><button class="sm" data-sp="2" type="button">2×</button><button class="sm" data-sp="4" type="button">4×</button><button class="sm" id="bSkip" type="button">⏭ Skip</button></span></div>
+  <div class="bar y big" style="margin-top:6px"><i id="dayBar"></i></div>
+  <div class="stats" id="liveStats"></div>
+  <div class="stock" id="liveStock"></div>
+</div>
+
+<div id="report" class="hidden"></div>
+<div id="toasts"></div>
+
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
