@@ -169,7 +169,10 @@ function initScene(canvas){
 }
 function resizeScene(){
   const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
-  if(SC.shift&&w>700)camera.setViewOffset(w,h,-SC.shift,0,w,h);else if(SC.shift)camera.setViewOffset(w,h,0,h*.2,w,h);else camera.clearViewOffset();
+  const mob=w<=700;camera.fov=mob&&h>w?54:38;
+  if(SC.shift&&!mob)camera.setViewOffset(w,h,-SC.shift,0,w,h);
+  else if(mob)camera.setViewOffset(w,h,0,h*(SC.shift>100?.25:.08),w,h);
+  else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
 function sceneShift(px){SC.shift=px;resizeScene()}

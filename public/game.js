@@ -310,7 +310,7 @@ function nextDay(){
   G.day++;setupDay(false);
   phase='plan';show('report',false);show('planner',true);show('hud',false);
   clearSimMeshes();setWeatherFx(G.fc.key);setDayTime(.22);
-  tab='buy';renderAll();sceneShift(250);saveGame();auAmbient({loc:G.loc,weather:G.fc.key,on:false});
+  tab='buy';folded=false;$('#planner').classList.remove('folded');renderAll();sceneShift(250);saveGame();auAmbient({loc:G.loc,weather:G.fc.key,on:false});
 }
 function clearSimMeshes(){if(SIM)SIM.custs.forEach(c=>removeMesh(c.mesh));SIM=null}
 
@@ -328,28 +328,29 @@ function renderTop(){
   if(!G)return;const L=G.locs[G.loc],lc=LOCS[G.loc];
   const wk=phase==='day'||phase==='report'?G.W:G.fc,w=WEATHER[wk.key];
   const dayTxt=G.mode==='challenge'?`Tag ${G.day}/30`:`Tag ${G.day}`;
-  $('#top').innerHTML=`<div class="chip">🍋 ${esc(G.name)} <small>${dayTxt}</small></div>${ACC.user?`<div class="chip" title="Angemeldet, Fortschritt wird im Konto gespeichert">☁️ ${esc(ACC.user)}</div>`:''}
+  $('#top').innerHTML=`<div class="chip"><span class="dsk">🍋 ${esc(G.name)}</span> <small>${dayTxt}</small></div>${ACC.user?`<div class="chip dsk" title="Angemeldet, Fortschritt wird im Konto gespeichert">☁️ ${esc(ACC.user)}</div>`:''}
    <div class="chip cash">💰 ${money(G.cash)}</div>
-   <div class="chip">${lc.ic} ${lc.n}</div>
-   <div class="chip">${w.i} ${wk.temp}°C <small>${phase==='day'||phase==='report'?w.n:'Prognose'}</small></div>
-   <div class="chip" title="Zufriedenheit am Standort">😊 ${miniBar(L.sat)}</div>
-   <div class="chip" title="Beliebtheit am Standort">⭐ ${miniBar(L.pop,'y')}</div>
-   <div class="chip" data-snd="sfx" title="Effekte an/aus">${AU.sfxOn?'🔊':'🔇'}</div><div class="chip" data-snd="mus" title="Musik an/aus">${AU.musOn?'🎵':'🔕'}</div>`;
+   <div class="chip" title="${lc.n}">${lc.ic}<span class="dsk"> ${lc.n}</span></div>
+   <div class="chip">${w.i} ${wk.temp}°<span class="dsk">C <small>${phase==='day'||phase==='report'?w.n:'Prognose'}</small></span></div>
+   <div class="chip bars" title="Zufriedenheit und Beliebtheit am Standort"><span>😊 ${miniBar(L.sat)}</span><span>⭐ ${miniBar(L.pop,'y')}</span></div>
+   <div class="chip snd" data-snd="sfx" title="Effekte an/aus">${AU.sfxOn?'🔊':'🔇'}</div><div class="chip snd" data-snd="mus" title="Musik an/aus">${AU.musOn?'🎵':'🔕'}</div>`;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function renderAll(){renderTop();renderPlanHead();renderTabs();renderBody();renderFoot()}
 function renderPlanHead(){
   const w=WEATHER[G.fc.key],nw=news(),co=dayCosts();
-  $('#planHead').innerHTML=`<div class="fc"><b style="font-size:1.05rem">${G.mode==='challenge'?`Tag ${G.day} von 30`:`Tag ${G.day}`}</b><span class="chip" style="box-shadow:none;background:#f4f6fb">${w.i} ${w.n}, ca. ${G.fc.temp} °C</span><small style="color:var(--mute)">Prognose · ca. 80 % sicher</small></div>
-   ${nw?`<div class="news">📰 <b>Zeitung:</b> ${esc(nw.t)}</div>`:`<div class="news" style="background:#f4f6fb">📰 Heute nichts Besonderes in den Nachrichten.</div>`}`;
+  $('#planHead').innerHTML=`<button type="button" class="grip" data-a="fold" aria-label="Planer ein- oder ausklappen"><i></i></button><div class="fc"><b style="font-size:1.05rem">${G.mode==='challenge'?`Tag ${G.day} von 30`:`Tag ${G.day}`}</b><span class="chip" style="box-shadow:none;background:#f4f6fb">${w.i} ${w.n}, ca. ${G.fc.temp} °C</span><small class="dsk" style="color:var(--mute)">Prognose · ca. 80 % sicher</small><button type="button" class="sm fold" data-a="fold">${folded?'▲ Planer':'▼ Szene'}</button></div>
+   ${nw?`<div class="news">📰 <b class="dsk">Zeitung:</b> ${esc(nw.t)}</div>`:`<div class="news dsk" style="background:#f4f6fb">📰 Heute nichts Besonderes in den Nachrichten.</div>`}`;
 }
+let folded=false;
+function setFold(v){folded=v;$('#planner').classList.toggle('folded',v);renderPlanHead();sceneShift(v?60:250)}
 const TABS=[['buy','🛒 Einkauf'],['recipe','🍋 Rezept & Preis'],['loc','📍 Standort'],['upg','🔧 Upgrades'],['staff','👥 Personal'],['ads','📣 Werbung']];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" class="${tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('')}
 function renderFoot(){
   const co=dayCosts(),ok=G.cash>=co.total-1e-9;
   const warn=!G.stock.cup?'⚠️ Du hast keine Becher! ':(!G.stock.lemon&&G.recipe.lemon>0?'⚠️ Keine Zitronen im Lager! ':'');
-  $('#planFoot').innerHTML=`<div class="sum">${warn}Tageskosten: Miete ${money(co.rent)} · Personal ${money(co.wages)} · Werbung ${money(co.ad)} = <b>${money(co.total)}</b> · Erwartet ca. ${Math.round(expTraffic())} Passanten</div>
+  $('#planFoot').innerHTML=`<div class="sum">${warn?`<b class="bad">${warn}</b>`:''}<span class="dsk">Tageskosten: Miete ${money(co.rent)} · Personal ${money(co.wages)} · Werbung ${money(co.ad)} = </span><span class="mob">Kosten </span><b>${money(co.total)}</b> · <span class="dsk">Erwartet </span>ca. ${Math.round(expTraffic())} Passanten</div>
    <button class="primary" type="button" data-a="start" style="width:100%;padding:11px" ${ok?'':'disabled'}>▶ Tag starten</button>`;
 }
 function renderBody(){
@@ -425,7 +426,8 @@ function rebuildStand(){buildStand({name:G.name,price:money(G.price),upg:G.upg,s
 /* ---------- Aktionen ---------- */
 function onPlanClick(e){
   const t=e.target.closest('[data-a],[data-tab]');if(!t||t.disabled)return;
-  if(t.dataset.tab){tab=t.dataset.tab;renderTabs();renderBody();return}
+  if(t.dataset.tab){tab=t.dataset.tab;if(folded)setFold(false);renderTabs();renderBody();t.scrollIntoView({block:'nearest',inline:'center'});return}
+  if(t.dataset.a==='fold'){setFold(!folded);return}
   const a=t.dataset.a,k=t.dataset.k,n=+t.dataset.n;
   if(a==='start'){startDay();return}
   if(a==='buy'){buy(k,n);renderTop();renderBody();renderFoot()}
@@ -452,8 +454,8 @@ function updateHud(){
   $('#clock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} Uhr`;
   $('#dayBar').style.width=pct(S.t/DAY*100)+'%';
   $('#sold').style.display=S.soldOut?'inline':'none';
-  $('#liveStats').innerHTML=`<span>🥤 Verkauft <b>${S.sold}</b></span><span>💰 <b>${money(S.income)}</b></span><span>🚶 Schlange <b>${S.queue.length}/${m.queueCap}</b></span><span title="zu teuer / Schlange voll / ausverkauft / zu lange gewartet">❌ <b>${S.lostExp}</b> teuer · <b>${S.lostFull}</b> voll · <b>${S.lostStock}</b> leer · <b>${S.lostWait}</b> Warten</span><span>🫗 Krug <b>${S.pitcherCups}</b></span>`;
-  $('#liveStock').innerHTML=['lemon','sugar','ice','cup'].map(k=>`<div>${SUP[k].ic} ${SUP[k].n} ${G.stock[k]}${bar(G.stock[k]/m.storage*100,k==='ice'?'b':'y')}</div>`).join('');
+  $('#liveStats').innerHTML=`<span>🥤 Verkauft <b>${S.sold}</b></span><span>💰 <b>${money(S.income)}</b></span><span>🚶 Schlange <b>${S.queue.length}/${m.queueCap}</b></span><span title="zu teuer / Schlange voll / ausverkauft / zu lange gewartet">❌ <b>${S.lostExp+S.lostFull+S.lostStock+S.lostWait}</b><span class="dsk"> (<b>${S.lostExp}</b> teuer · <b>${S.lostFull}</b> voll · <b>${S.lostStock}</b> leer · <b>${S.lostWait}</b> Warten)</span><span class="mob"> verloren</span></span><span>🫗 Krug <b>${S.pitcherCups}</b></span>`;
+  $('#liveStock').innerHTML=['lemon','sugar','ice','cup'].map(k=>`<div>${SUP[k].ic}<span class="dsk"> ${SUP[k].n}</span> ${G.stock[k]}${bar(G.stock[k]/m.storage*100,k==='ice'?'b':'y')}</div>`).join('');
   renderTop();
 }
 function setSpeedUI(){
@@ -524,7 +526,7 @@ async function accGo(kind){
   renderAcc();$('#btnContinue').classList.toggle('hidden',!hasSave());
 }
 function beginPlan(){
-  show('menu',false);show('top',true);show('planner',true);phase='plan';tab='buy';
+  show('menu',false);show('top',true);show('planner',true);phase='plan';tab='buy';folded=false;$('#planner').classList.remove('folded');
   buildWorld(G.loc);rebuildStand();setSign(G.name,money(G.price));setWeatherFx(G.fc.key);setDayTime(.22);
   renderAll();sceneShift(250);saveGame();auAmbient({loc:G.loc,weather:G.fc.key,on:false});auMusicMode('plan');
   if(G.day===1&&!G.stock.cup)toast('Tipp: Kaufe Zutaten ein, stelle Rezept & Preis ein und starte den Tag.');
