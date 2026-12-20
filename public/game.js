@@ -19,9 +19,9 @@ const WEATHER={
 };
 const WORDER=['cold','rain','cloudy','sunny','hot'];
 const LOCS=[
- {n:'Vorstadt',ic:'🏡',rent:0,traffic:56,wealth:1.0,sens:1.0,mix:{kid:.3,teen:.15,adult:.35,senior:.2},desc:'Ruhige Nachbarschaft. Gratis, aber wenig los.'},
- {n:'Spielplatz',ic:'🛝',rent:10,traffic:75,wealth:.85,sens:1.1,mix:{kid:.55,teen:.1,adult:.3,senior:.05},desc:'Viele Kinder – aber kleine Geldbeutel.'},
- {n:'Stadtpark',ic:'🌳',rent:25,traffic:94,wealth:1.0,sens:1.2,mix:{kid:.2,teen:.2,adult:.3,senior:.15,sport:.15},desc:'Spaziergänger und Jogger.'},
+ {n:'Vorstadt',ic:'🏡',rent:0,traffic:72,wealth:1.0,sens:1.0,mix:{kid:.3,teen:.15,adult:.35,senior:.2},desc:'Ruhige Nachbarschaft. Gratis, aber wenig los.'},
+ {n:'Spielplatz',ic:'🛝',rent:6,traffic:75,wealth:.85,sens:1.1,mix:{kid:.55,teen:.1,adult:.3,senior:.05},desc:'Viele Kinder – aber kleine Geldbeutel.'},
+ {n:'Stadtpark',ic:'🌳',rent:18,traffic:94,wealth:1.0,sens:1.2,mix:{kid:.2,teen:.2,adult:.3,senior:.15,sport:.15},desc:'Spaziergänger und Jogger.'},
  {n:'Strandpromenade',ic:'🏖️',rent:45,traffic:131,wealth:1.15,sens:1.6,mix:{kid:.2,teen:.25,adult:.25,senior:.05,tourist:.15,sport:.1},desc:'Bei Hitze ein Traum, bei Regen leer.'},
  {n:'Einkaufszentrum',ic:'🛍️',rent:40,traffic:119,wealth:1.1,sens:.35,mix:{kid:.15,teen:.25,adult:.4,senior:.2},desc:'Fast wetterunabhängig, treue Kundschaft.'},
  {n:'Sportstadion',ic:'🏟️',rent:70,traffic:156,wealth:1.2,sens:.9,mix:{kid:.15,teen:.2,adult:.3,sport:.35},desc:'Durstige Fans, die schnell bedient werden wollen.'},
@@ -42,24 +42,57 @@ const SUP={
   ice:{n:'Eiswürfel',ic:'🧊',pack:25,price:.06},
   cup:{n:'Becher',ic:'🥤',pack:25,price:.07}
 };
-const UPGS=[
- {id:'cooler',n:'Kühlbox',ic:'🧊',cost:80,d:'Eis schmilzt über Nacht nicht mehr.'},
- {id:'icemaker',n:'Eismaschine',ic:'❄️',cost:400,req:'cooler',d:'Macht jeden Tag 40 Eiswürfel gratis. Eis bleibt erhalten.'},
- {id:'counter1',n:'Größere Theke',ic:'🪵',cost:120,d:'Warteschlange fasst 10 statt 6 Kunden.'},
- {id:'counter2',n:'Verkaufswagen',ic:'🚚',cost:650,req:'counter1',d:'Zwei Verkaufsfenster, Schlange für 15 Kunden.'},
- {id:'pitcher',n:'Großer Krug',ic:'🫗',cost:140,d:'Ein Krug reicht für 16 statt 10 Becher.'},
- {id:'press',n:'Elektro-Presse',ic:'⚙️',cost:200,d:'Neuer Krug ist doppelt so schnell fertig.'},
- {id:'register',n:'Moderne Kasse',ic:'🧾',cost:180,d:'Kunden werden 20 % schneller bedient.'},
- {id:'parasol',n:'Sonnenschirm',ic:'⛱️',cost:60,d:'Kunden warten 20 % geduldiger.'},
- {id:'benches',n:'Sitzbänke',ic:'🪑',cost:150,d:'Mehr Geduld (+20 %) und zufriedenere Gäste.'},
- {id:'fan',n:'Sprühnebel-Ventilator',ic:'💨',cost:250,d:'Bei über 27 °C: mehr Geduld und +8 % Laufkundschaft.'},
- {id:'cups',n:'Premium-Becher',ic:'🏆',cost:260,d:'Kunden zahlen bis 12 % mehr, sind zufriedener. Becher kosten mehr.'},
- {id:'organic',n:'Bio-Zitronen',ic:'🌿',cost:300,d:'Besserer Geschmack (+8 %), Zitronen 25 % teurer.'},
- {id:'sound',n:'Musikanlage',ic:'🎵',cost:220,d:'Die Beliebtheit wächst schneller.'},
- {id:'neon',n:'Neon-Schild',ic:'💡',cost:320,d:'+8 % Laufkundschaft, dauerhaft.'},
- {id:'storage1',n:'Lagerregal',ic:'📦',cost:90,d:'Lagerplatz 250 statt 120 je Zutat.'},
- {id:'storage2',n:'Lagerhalle',ic:'🏭',cost:400,req:'storage1',d:'Lagerplatz 600 je Zutat.'}
+const TRACKS=[
+ {id:'counter',n:'Stand',ic:'🏪',lv:[
+  {n:'Kistenstand',d:'Zwei Obstkisten und ein Brett. Schlange für 5 Kunden.'},
+  {n:'Klapptisch',cost:70,d:'Tisch mit Tischdecke und Stoffdach. Schlange für 7, etwas schnellerer Verkauf.'},
+  {n:'Holzbude',cost:260,d:'Eine richtige Bude mit Markise. Schlange für 10, +4 % Laufkundschaft.'},
+  {n:'Markisen-Bude',cost:800,d:'Zwei Verkaufsfenster, Lichterkette und Blumenkästen. Schlange für 14, +8 % Laufkundschaft.'},
+  {n:'Limo-Kiosk',cost:2400,d:'Ein kleines Limo-Häuschen mit drei Fenstern. Schlange für 18, +14 % Laufkundschaft, Kunden zahlen 5 % mehr.'}]},
+ {id:'pitch',n:'Krug & Presse',ic:'🫗',lv:[
+  {n:'Glaskrug',d:'Ein Krug ergibt 10 Becher.'},
+  {n:'Großer Krug',cost:110,d:'Ein Krug ergibt 14 Becher.'},
+  {n:'Handpresse',cost:320,d:'Frisch gepresst: 18 Becher pro Krug, schneller fertig, +3 % Geschmack.'},
+  {n:'Elektro-Presse',cost:850,d:'22 Becher pro Krug, viel schneller, +5 % Geschmack.'},
+  {n:'Limo-Zapfanlage',cost:2000,d:'28 Becher pro Füllung, fast ohne Pause, +7 % Geschmack.'}]},
+ {id:'reg',n:'Kasse',ic:'🧾',lv:[
+  {n:'Blechdose',d:'Wechselgeld aus der Dose.'},
+  {n:'Geldkassette',cost:90,d:'Kunden werden 12 % schneller bedient.'},
+  {n:'Registrierkasse',cost:380,d:'Kunden werden 24 % schneller bedient.'},
+  {n:'Kartenzahlung',cost:950,d:'35 % schneller, und mit Karte zahlen Kunden 5 % mehr.'}]},
+ {id:'cool',n:'Kühlung',ic:'🧊',lv:[
+  {n:'Keine',d:'Das ganze Eis schmilzt über Nacht.'},
+  {n:'Kühlbox',cost:60,d:'60 % des Eises übersteht die Nacht.'},
+  {n:'Kühltruhe',cost:240,d:'Kein Eis schmilzt mehr.'},
+  {n:'Eismaschine',cost:650,d:'Macht jeden Morgen 50 Eiswürfel gratis.'},
+  {n:'Profi-Eismaschine',cost:1600,d:'Macht jeden Morgen 150 Eiswürfel gratis.'}]},
+ {id:'store',n:'Lager',ic:'📦',lv:[
+  {n:'Ein paar Kisten',d:'Platz für 120 je Zutat.'},
+  {n:'Lagerregal',cost:90,d:'Platz für 250 je Zutat.'},
+  {n:'Schuppen',cost:380,d:'Platz für 450 je Zutat.'},
+  {n:'Lagerhalle',cost:1000,d:'Platz für 800 je Zutat.'}]},
+ {id:'comfort',n:'Gemütlichkeit',ic:'🪴',lv:[
+  {n:'Nichts',d:'Kunden stehen in der prallen Sonne.'},
+  {n:'Sonnenschirm',cost:60,d:'Kunden warten 15 % geduldiger.'},
+  {n:'Sitzecke',cost:200,d:'Bänke und Tisch: 30 % geduldiger, zufriedenere Gäste.'},
+  {n:'Lichter & Pflanzen',cost:520,d:'40 % geduldiger, Beliebtheit wächst schneller.'},
+  {n:'Musik & Sprühnebel',cost:1200,d:'55 % geduldiger, Beliebtheit wächst deutlich schneller, bei Hitze +8 % Laufkundschaft.'}]},
+ {id:'sign',n:'Schild & Werbefläche',ic:'🪧',lv:[
+  {n:'Pappschild',d:'Handgeschrieben.'},
+  {n:'Holzschild',cost:100,d:'+5 % Laufkundschaft.'},
+  {n:'Leuchtschild',cost:380,d:'+10 % Laufkundschaft, auch abends gut sichtbar.'},
+  {n:'Neon-Schild',cost:900,d:'+16 % Laufkundschaft, Beliebtheit wächst schneller.'},
+  {n:'Riesen-Zitrone',cost:2200,d:'+25 % Laufkundschaft. Die kennt jeder!'}]},
+ {id:'quality',n:'Zutaten',ic:'🌿',lv:[
+  {n:'Supermarkt',d:'Normale Zitronen.'},
+  {n:'Frische vom Markt',cost:200,d:'+4 % Geschmack, Zitronen 10 % teurer.'},
+  {n:'Bio-Zitronen',cost:550,d:'+8 % Geschmack, Zitronen 25 % teurer.'}]},
+ {id:'cups',n:'Becher',ic:'🥤',lv:[
+  {n:'Pappbecher',d:'Schlicht und günstig.'},
+  {n:'Bedruckte Becher',cost:180,d:'Kunden zahlen 6 % mehr. Becher kosten 30 % mehr.'},
+  {n:'Premium-Becher',cost:520,d:'Kunden zahlen 12 % mehr und sind zufriedener. Becher kosten 60 % mehr.'}]}
 ];
+const FB={sour:['🍋','zu sauer','weniger Zitronen'],weak:['💧','zu wässrig','mehr Zitronen'],sweet:['🍬','zu süß','weniger Zucker'],bland:['😕','nicht süß genug','mehr Zucker'],cold:['🥶','zu viel Eis','weniger Eis'],warm:['🥵','nicht kalt genug','mehr Eis']};
 const STAFF=[
  {id:'cashier',n:'Kassierer',ic:'🧑‍💼',wage:18,d:'Bedient 25 % schneller.'},
  {id:'helper',n:'Limonadenmacher',ic:'🧑‍🍳',wage:22,d:'Neuer Krug in 40 % der Zeit, Kunden 10 % schneller bedient.'},
@@ -99,7 +132,9 @@ function newGame(name,mode){
     locs:LOCS.map((l,i)=>({pop:i?25:30,sat:55,visited:i===0})),
     stock:{lemon:0,sugar:0,ice:0,cup:0},recipe:{lemon:6,sugar:4,ice:2},
     upg:{},staff:{},ad:0,mk:{lemon:1,sugar:1,ice:1,cup:1},W:null,fc:null,newsI:-1,
-    spent:0,totalServed:0,totalIncome:0,ms:0,history:[],loanUsed:false};
+    spent:0,totalServed:0,totalIncome:0,ms:0,history:[],debt:0,
+    lv:{counter:0,pitch:0,reg:0,cool:0,store:0,comfort:0,sign:0,quality:0,cups:0}};
+  G.locs.forEach(l=>l.rep=.5);G.locs[0].pop=35;
   setupDay(true);
 }
 function randKey(){let r=Math.random(),acc=0;for(const k in WEATHER){acc+=WEATHER[k].w;if(r<=acc)return k}return 'sunny'}
@@ -116,17 +151,23 @@ function setupDay(first){
 }
 
 /* ---------- Werte aus Upgrades/Personal ---------- */
+function migrate(){
+  if(!G.lv){const u=G.upg||{};G.lv={counter:u.counter2?3:u.counter1?2:1,pitch:u.press&&u.pitcher?3:u.press?2:u.pitcher?1:0,reg:u.register?2:0,cool:u.icemaker?3:u.cooler?2:0,store:u.storage2?3:u.storage1?1:0,
+    comfort:(u.sound||u.fan)&&u.benches?3:u.benches?2:u.parasol?1:0,sign:u.neon?3:0,quality:u.organic?2:0,cups:u.cups?2:0}}
+  G.locs.forEach(l=>{if(l.rep==null)l.rep=.55});if(G.debt==null)G.debt=0;
+}
+const lvl=id=>{if(!G.lv)migrate();return G.lv[id]||0};
 function mods(){
-  const u=G.upg,s=G.staff,m={queueCap:6,servers:1,svc:.85,pitchMake:2,pitcher:10,patience:1,sat:0,limit:1,taste:0,storage:120,iceKeep:false,iceFree:0,traffic:1,pop:0,cupCost:1,lemonCost:1};
-  if(u.counter1)m.queueCap=10;if(u.counter2){m.queueCap=15;m.servers=2}
-  if(u.pitcher)m.pitcher=16;if(u.press)m.pitchMake*=.5;if(u.register)m.svc*=.8;
-  if(u.parasol)m.patience*=1.2;if(u.benches){m.patience*=1.2;m.sat+=.03}
-  if(u.fan&&G.W&&G.W.temp>=27){m.patience*=1.2;m.traffic*=1.08}
-  if(u.cups){m.limit*=1.12;m.sat+=.04;m.cupCost=1.6}
-  if(u.organic){m.taste+=.08;m.lemonCost=1.25}
-  if(u.sound)m.pop+=.6;if(u.neon)m.traffic*=1.08;
-  if(u.storage1)m.storage=250;if(u.storage2)m.storage=600;
-  if(u.cooler)m.iceKeep=true;if(u.icemaker){m.iceKeep=true;m.iceFree=40}
+  const s=G.staff,m={queueCap:5,servers:1,svc:.85,pitchMake:2,pitcher:10,patience:1,sat:0,limit:1,taste:0,storage:120,iceKeep:0,iceFree:0,traffic:1,pop:0,cupCost:1,lemonCost:1};
+  const c=lvl('counter');m.queueCap=[5,7,10,14,18][c];m.servers=[1,1,1,2,3][c];m.svc*=[1,.92,.88,.85,.82][c];m.traffic*=[1,1,1.04,1.08,1.14][c];m.sat+=[0,.01,.02,.04,.06][c];if(c>=4)m.limit*=1.05;
+  const p=lvl('pitch');m.pitcher=[10,14,18,22,28][p];m.pitchMake=[2,1.8,1.3,.8,.5][p];m.taste+=[0,0,.03,.05,.07][p];
+  const r=lvl('reg');m.svc*=[1,.88,.76,.65][r];if(r>=3)m.limit*=1.05;
+  const k=lvl('cool');m.iceKeep=[0,.6,1,1,1][k];m.iceFree=[0,0,0,50,150][k];
+  m.storage=[120,250,450,800][lvl('store')];
+  const co=lvl('comfort');m.patience*=[1,1.15,1.3,1.4,1.55][co];m.sat+=[0,.01,.03,.05,.07][co];m.pop+=[0,0,0,.3,.6][co];if(co>=4&&G.W&&G.W.temp>=27)m.traffic*=1.08;
+  const sg=lvl('sign');m.traffic*=[1,1.05,1.1,1.16,1.25][sg];m.pop+=[0,0,.1,.3,.6][sg];
+  const q=lvl('quality');m.taste+=[0,.04,.08][q];m.lemonCost=[1,1.1,1.25][q];
+  const cu=lvl('cups');m.limit*=[1,1.06,1.12][cu];m.sat+=[0,.02,.04][cu];m.cupCost=[1,1.3,1.6][cu];m.pop+=[0,.2,.3][cu];
   if(s.cashier)m.svc*=.75;if(s.helper){m.pitchMake*=.4;m.svc*=.9}
   if(s.clown){m.patience*=1.25;m.traffic*=1.06}if(s.flyer)m.traffic*=1.12;
   return m;
@@ -153,12 +194,32 @@ function taste(c,T,rec,ice,m){
   return clamp(1-pen+m.taste,0,1);
 }
 const avgCust={sour:0,sweet:0,ibias:0};
+function complaint(c,T,rec,ice){
+  const iL=6+c.sour*1.5,iS=4+c.sweet*1.5+((news()&&news().sugar)||0),iI=Math.max(0,idealIce(T)+c.ibias);
+  let best=null,bv=.1;for(const [v,a,b] of[[(rec.lemon-iL)*.11,'sour','weak'],[(rec.sugar-iS)*.11,'sweet','bland'],[(ice-iI)*.14,'cold','warm']])if(Math.abs(v)>bv){bv=Math.abs(v);best=v>0?a:b}
+  return best;
+}
+/* Prognose: wie viele kaufen bei diesem Preis? */
+function willShare(price,temp){
+  const L=LOCS[G.loc],m=mods(),nw=news()||{},tk=clamp(1+(temp-25)*.01,.85,1.15),mix=L.mix;let tot=0,yes=0;
+  for(const gk in mix){const g=GR[gk];for(let i=0;i<24;i++){const lim=g.limit*L.wealth*(.7+.6*(i+.5)/24)*m.limit*(nw.limit||1)*tk*repK();tot+=mix[gk];if(lim>=price)yes+=mix[gk]}}
+  return tot?yes/tot:0;
+}
+function forecast(){
+  const m=mods(),r=G.recipe,N=expTraffic(),T=G.fc.temp,share=willShare(G.price,T);
+  const cap=m.servers*(DAY+10)/(m.svc+.45+m.pitchMake/m.pitcher)*.92;
+  const pit=r.lemon?Math.floor(G.stock.lemon/r.lemon):99,ps=r.sugar?Math.floor(G.stock.sugar/r.sugar):99;
+  const stockCups=Math.min(G.stock.cup,Math.min(pit,ps)*m.pitcher,r.ice?Math.floor((G.stock.ice+m.iceFree)/r.ice):9999);
+  const demand=N*share*.9,sold=Math.max(0,Math.round(Math.min(demand,cap,stockCups)));
+  const co=dayCosts(),varCost=sold*(r.ice*unitPrice('ice')+unitPrice('cup'));
+  return {N:Math.round(N),share,demand:Math.round(demand),cap:Math.round(cap),stockCups,sold,rev:sold*G.price,profit:sold*G.price-co.total,limitBy:sold>=Math.round(demand)?'demand':sold>=stockCups?'stock':'cap'};
+}
 function cupCost(){const r=G.recipe,m=mods();return (r.lemon*unitPrice('lemon')+r.sugar*unitPrice('sugar'))/m.pitcher+r.ice*unitPrice('ice')+unitPrice('cup')}
 function recommended(){const T=G.fc.temp;return {lemon:6,sugar:clamp(Math.round(4+((news()&&news().sugar)||0)),1,10),ice:clamp(Math.round(idealIce(T)),0,6)}}
 
 /* ---------- Einkauf ---------- */
-function buy(k,units){
-  const m=mods(),up=unitPrice(k),space=m.storage-G.stock[k];
+function buy(k,units,disc){
+  disc=disc||0;const m=mods(),up=unitPrice(k)*(1-disc),space=m.storage-G.stock[k];
   const n=Math.floor(Math.min(units,space,G.cash/up+1e-9));
   if(n<=0){toast(space<=0?'Lager ist voll.':'Nicht genug Geld.');return 0}
   G.stock[k]+=n;const c=n*up;G.cash-=c;G.spent+=c;
@@ -192,7 +253,7 @@ function startDay(){
   const tempK=clamp(1+(G.W.temp-25)*.01,.85,1.15);
   SIM={t:0,spawn,custs:[],queue:[],m,tempK,pitcherCups:0,pitchPause:0,soldOut:false,closing:false,closeT:0,done:false,
     sold:0,income:0,lostExp:0,lostFull:0,lostStock:0,lostWait:0,tasteSum:0,scoreSum:0,happy:0,meh:0,sad:0,N,cost:co,
-    sat0:G.locs[G.loc].sat,pop0:G.locs[G.loc].pop,nextTip:0,tipFull:false};
+    sat0:G.locs[G.loc].sat,pop0:G.locs[G.loc].pop,rep0:(migrate(),G.locs[G.loc].rep),nextTip:0,tipFull:false,lims:[],fb:{}};
   makePitcher(true);
   phase='day';paused=false;speed=1;document.body.classList.add('day');
   setWeatherFx(G.W.key);setDayTime(0);
@@ -208,7 +269,7 @@ function makePitcher(free){
 function spawnCust(sp){
   const S=SIM,g=GR[sp.g],L=LOCS[G.loc],nw=news()||{};
   const side=Math.random()<.5?-1:1,x=side*22,z=11+rand(-.9,1.2);
-  const c={g:sp.g,limit:g.limit*L.wealth*rand(.7,1.3)*S.m.limit*(nw.limit||1)*S.tempK,
+  const c={g:sp.g,limit:g.limit*L.wealth*rand(.7,1.3)*S.m.limit*(nw.limit||1)*S.tempK*repK(),
     pat:g.pat*S.m.patience*(nw.patience||1)*rand(.8,1.2),sour:g.sour+rand(-.25,.25),sweet:g.sweet+rand(-.25,.25),ibias:g.ice+rand(-.25,.25),
     state:'walk',decided:false,x,z,tx:0,tz:8,side,speed:g.speed*rand(.9,1.1),face:-side*Math.PI/2,phase:rand(0,6),waited:0,serveT:0,moving:true};
   c.patMax=c.pat;c.mesh=addCustomerMesh(sp.g,x,z);S.custs.push(c);
@@ -216,11 +277,13 @@ function spawnCust(sp){
 function decide(c){
   const S=SIM;c.decided=true;
   if(S.soldOut){reject(c,'stock');return}
+  S.lims.push(c.limit);
   if(unitPriceCup()>c.limit){reject(c,'exp');return}
   if(S.queue.length>=S.m.queueCap){reject(c,'full');return}
   c.state='queue';S.queue.push(c);
 }
 const unitPriceCup=()=>G.price;
+const repK=()=>{migrate();return .8+.45*G.locs[G.loc].rep};
 function reject(c,why){
   const S=SIM;c.state='pass';c.tx=-c.side*24;c.tz=c.z;
   if(why==='exp'){S.lostExp++;bubble(c.x,c.z,'💲',2)}
@@ -241,6 +304,7 @@ function completeSale(c){
   G.cash+=G.price;S.income+=G.price;S.sold++;S.tasteSum+=tst;S.scoreSum+=score;
   const L=G.locs[G.loc];L.sat+=(score*100-L.sat)*.05;
   let e='😊';if(score<.4){e='😞';S.sad++}else if(score<.62){e='😐';S.meh++}else S.happy++;
+  const cp=tst<.78?complaint(c,T,r,ice):null;if(cp){S.fb[cp]=(S.fb[cp]||0)+1;if(score<.62)e=FB[cp][0]}
   bubble(c.x,c.z,e,2);sfx(score<.4?'sad':'coin');
   c.state='leave';c.tx=(Math.random()<.5?-1:1)*24;c.tz=11+rand(-.5,1);c.serveT=0;
   if(G.stock.cup<=0||(S.pitcherCups<=0&&!(G.stock.lemon>=r.lemon&&G.stock.sugar>=r.sugar))){if(!S.soldOut){S.soldOut=true;tick('🚫 Ausverkauft!');sfx('alarm')}}
@@ -302,7 +366,8 @@ function finishDay(){
   const lostAll=S.lostWait+S.lostStock,total=S.sold+S.lostExp+S.lostFull+lostAll;
   const dPop=(L.sat-50)*.12+ad.pop+m.pop-(total?lostAll/total*3:0);
   L.pop=clamp(L.pop+dPop,5,100);L.sat=clamp(L.sat,0,100);
-  const iceBefore=G.stock.ice;if(!m.iceKeep)G.stock.ice=0;
+  const iceBefore=G.stock.ice;G.stock.ice=Math.floor(G.stock.ice*m.iceKeep);
+  if(S.sold>=3){L.rep+=(S.tasteSum/S.sold-L.rep)*.35}
   const net=S.income-S.cost.total-G.spent;
   G.totalServed+=S.sold;G.totalIncome+=S.income;
   G.history.push({d:G.day,inc:S.income,net});if(G.history.length>60)G.history.shift();
@@ -355,9 +420,9 @@ function setFold(v){folded=v;$('#planner').classList.toggle('folded',v);renderPl
 const TABS=[['buy','🛒 Einkauf'],['recipe','🍋 Rezept & Preis'],['loc','📍 Standort'],['upg','🔧 Upgrades'],['staff','👥 Personal'],['ads','📣 Werbung']];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" class="${tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('')}
 function renderFoot(){
-  const co=dayCosts(),ok=true,short=G.cash<co.total-1e-9;
+  const co=dayCosts(),ok=true,short=G.cash<co.total-1e-9,fc=forecast();
   const warn=!G.stock.cup?'⚠️ Du hast keine Becher! ':(!G.stock.lemon&&G.recipe.lemon>0?'⚠️ Keine Zitronen im Lager! ':'');
-  $('#planFoot').innerHTML=`<div class="sum">${warn?`<b class="bad">${warn}</b>`:''}<span class="dsk">Tageskosten: Miete ${money(co.rent)} · Personal ${money(co.wages)} · Werbung ${money(co.ad)} = </span><span class="mob">Kosten </span><b>${money(co.total)}</b> · <span class="dsk">Erwartet </span>ca. ${Math.round(expTraffic())} Passanten${short?' · <b class="bad">Kasse reicht nicht, der Rest geht ins Minus</b>':''}${G.debt>0?` · 👵 Schulden ${money(G.debt)}`:''}</div>
+  $('#planFoot').innerHTML=`<div class="sum">${warn?`<b class="bad">${warn}</b>`:''}<span class="dsk">Tageskosten: Miete ${money(co.rent)} · Personal ${money(co.wages)} · Werbung ${money(co.ad)} = </span><span class="mob">Kosten </span><b>${money(co.total)}</b> · <span class="dsk">Erwartet </span>ca. ${Math.round(expTraffic())} Passanten<br>📈 Prognose: <b>~${fc.sold} Becher</b> · Einnahmen ca. <b>${money(fc.rev)}</b>${fc.limitBy==='stock'?' <b class="bad">(Vorrat reicht nicht)</b>':fc.limitBy==='cap'?' <span class="bad">(Stand zu langsam)</span>':''}${short?' · <b class="bad">Kasse reicht nicht, der Rest geht ins Minus</b>':''}${G.debt>0?` · 👵 Schulden ${money(G.debt)}`:''}</div>
    <button class="primary" type="button" data-a="start" style="width:100%;padding:11px" ${ok?'':'disabled'}>▶ Tag starten</button>`;
 }
 function renderBody(){
@@ -372,10 +437,10 @@ function bodyBuy(){
     const s=SUP[k],up=unitPrice(k),base=s.price*(k==='cup'?m.cupCost:k==='lemon'?m.lemonCost:1),tr=up/base,arrow=tr>1.03?'<span class="bad">▲</span>':tr<.97?'<span class="good">▼</span>':'';
     return `<div class="item"><div class="row sp"><h4>${s.ic} ${s.n}</h4><small>${money(up)} / Stk. ${arrow}</small></div>
       <div class="kv" style="grid-template-columns:1fr 70px"><div>${bar(G.stock[k]/m.storage*100,k==='ice'?'b':'y')}</div><span style="text-align:right">${G.stock[k]} / ${m.storage}</span></div>
-      <div class="btns"><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack}">+${s.pack} · ${money(s.pack*up)}</button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack*5}">+${s.pack*5}</button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="9999">Max.</button>${(G.bought&&G.bought[k]&&G.bought[k].n>0)?`<button class="sm" type="button" data-a="unbuy" data-k="${k}" data-n="${s.pack}" title="Heute gekaufte Ware zurückgeben">−${Math.min(s.pack,G.bought[k].n)}</button><button class="sm" type="button" data-a="unbuy" data-k="${k}" data-n="9999">↩ alles (${G.bought[k].n})</button>`:''}</div></div>`}).join('');
+      <div class="btns"><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack}">+${s.pack} · ${money(s.pack*up)}</button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack*5}" data-d=".08">+${s.pack*5} <small class="good">−8 %</small></button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="9999" data-d=".12">Max. <small class="good">−12 %</small></button>${(G.bought&&G.bought[k]&&G.bought[k].n>0)?`<button class="sm" type="button" data-a="unbuy" data-k="${k}" data-n="${s.pack}" title="Heute gekaufte Ware zurückgeben">−${Math.min(s.pack,G.bought[k].n)}</button><button class="sm" type="button" data-a="unbuy" data-k="${k}" data-n="9999">↩ alles (${G.bought[k].n})</button>`:''}</div></div>`}).join('');
   const co=dayCosts(),low=G.cash<Math.max(15,co.total);
   return `<div class="btns" style="margin:0 0 10px"><button class="primary" type="button" data-a="auto">⚡ Auto-Einkauf für den Tag</button>${low?'<button type="button" data-a="loan">👵 Oma fragen (+$50)</button>':''}</div>${G.debt>0?`<p class="note">👵 Du schuldest Oma noch <b>${money(G.debt)}</b>. Es gehen automatisch 30 % der Tageseinnahmen an sie.</p>`:''}
-   <p class="note">Eis schmilzt über Nacht${m.iceKeep?' – <b class="good">nicht mit deiner Kühlbox!</b>':' – eine Kühlbox hilft.'} Ein Krug ergibt ${m.pitcher} Becher.</p>${rows}`;
+   <p class="note">${m.iceKeep>=1?'Dein Eis bleibt über Nacht erhalten.':m.iceKeep?'Über Nacht bleiben 60 % des Eises erhalten.':'Eis schmilzt über Nacht – eine Kühlung hilft.'}${m.iceFree?` Deine Eismaschine macht morgens ${m.iceFree} Eiswürfel.`:''} Ein Krug ergibt ${m.pitcher} Becher.</p>${rows}`;
 }
 function bodyRecipe(){
   const r=G.recipe;
@@ -391,7 +456,8 @@ function bodyRecipe(){
     <div class="kv" style="grid-template-columns:110px 1fr 52px"><span>Kosten/Becher</span><span></span><b id="t_cost"></b></div>
     <div class="kv" style="grid-template-columns:110px 1fr 52px"><span>Gewinn/Becher</span><span></span><b id="t_margin"></b></div>
     <div class="kv" style="grid-template-columns:110px 1fr 52px"><span>Vorrat reicht</span><span></span><b id="t_stock"></b></div>
-    <p class="note" id="t_hint"></p></div>`;
+    <div class="kv" style="grid-template-columns:110px 1fr 52px"><span>Kaufen würden</span><div id="b_share"></div><b id="t_share"></b></div>
+    <p class="note" id="t_hint"></p><p class="note" id="t_price"></p></div>`;
 }
 function updateRecipeInfo(){
   const r=G.recipe,m=mods(),T=G.fc.temp,tst=taste(avgCust,T,r,r.ice,m),cost=cupCost();
@@ -403,6 +469,9 @@ function updateRecipeInfo(){
   const pit=r.lemon?Math.floor(G.stock.lemon/r.lemon):99,ps=r.sugar?Math.floor(G.stock.sugar/r.sugar):99,pc=Math.min(pit,ps)*m.pitcher;
   const cups=Math.min(G.stock.cup,pc,r.ice?Math.floor(G.stock.ice/r.ice):9999);
   set('t_stock',(cups>=9999?'∞':cups)+' Bch.');
+  const sh=willShare(G.price,T),bs=$('#b_share');if(bs)bs.innerHTML=bar(sh*100,sh>.6?'':sh>.35?'y':'r');set('t_share',Math.round(sh*100)+'%');
+  let lo=.25,hi=6;for(let i=0;i<20;i++){const mid=(lo+hi)/2;if(willShare(mid,T)>.5)lo=mid;else hi=mid}
+  set('t_price',`💲 Am Standort ${LOCS[G.loc].n} würde die Hälfte der Kunden bis ca. ${money(lo)} zahlen. Guter Geschmack spricht sich herum: Dein Ruf hier liegt bei ${Math.round(G.locs[G.loc].rep*100)} % und erhöht, was die Leute zahlen.`);
   const rec=recommended();set('t_hint',`Bei ca. ${T} °C schmeckt den meisten: ca. ${rec.lemon} Zitronen, ${rec.sugar} Zucker, ${rec.ice} Eis. Kinder mögen es süßer, Senioren säuerlicher und mit weniger Eis.`);
 }
 function bodyLoc(){
@@ -415,9 +484,11 @@ function bodyLoc(){
      <div class="btns"><button class="sm ${cur?'':'primary'}" type="button" data-a="loc" data-n="${i}" ${cur?'disabled':''}>${cur?'Hier bist du':'Hierhin umziehen'}</button></div></div>`}).join('');
 }
 function bodyUpg(){
-  return UPGS.map(u=>{const has=G.upg[u.id],reqOk=!u.req||G.upg[u.req],can=!has&&reqOk&&G.cash>=u.cost,rq=u.req?UPGS.find(x=>x.id===u.req).n:'';
-    return `<div class="item ${has?'on':''}"><div class="row sp"><h4>${u.ic} ${u.n}</h4><small><b>${has?'✔ gekauft':money(u.cost)}</b></small></div><p class="d">${u.d}${u.req&&!has?` <i>(braucht: ${rq})</i>`:''}</p>
-     ${has?'':`<div class="btns"><button class="sm primary" type="button" data-a="upg" data-k="${u.id}" ${can?'':'disabled'}>Kaufen</button></div>`}</div>`}).join('');
+  return `<p class="note">Jedes Upgrade hat mehrere Stufen. Der Stand wächst sichtbar mit.</p>`+TRACKS.map(t=>{const L=lvl(t.id),cur=t.lv[L],nx=t.lv[L+1];
+    const pips=t.lv.map((_,i)=>`<i class="${i<=L?'on':''}"></i>`).join('');
+    return `<div class="item ${nx?'':'on'}"><div class="row sp"><h4>${t.ic} ${t.n}</h4><span class="pips" title="Stufe ${L+1} von ${t.lv.length}">${pips}</span></div>
+     <p class="d"><b>Jetzt: ${cur.n}</b> – ${cur.d}</p>
+     ${nx?`<p class="d">➡️ <b>Stufe ${L+2}: ${nx.n}</b> – ${nx.d}</p><div class="btns"><button class="sm primary" type="button" data-a="upg" data-k="${t.id}" ${G.cash>=nx.cost?'':'disabled'}>Ausbauen · ${money(nx.cost)}</button></div>`:'<p class="d good">✔ Höchste Stufe erreicht</p>'}</div>`}).join('');
 }
 function bodyStaff(){
   return `<p class="note">Löhne werden jeden Tag beim Öffnen fällig.</p>`+STAFF.map(s=>{const has=G.staff[s.id];
@@ -429,7 +500,7 @@ function bodyAds(){
     return `<div class="item ${cur?'on':''}"><div class="row sp"><h4>${a.ic} ${a.n}</h4><small><b>${money(a.cost)}</b></small></div><p class="d">${a.tr>1?`+${Math.round((a.tr-1)*100)} % Passanten, Beliebtheit +${a.pop}`:'Kein Effekt.'}</p>
      <div class="btns"><button class="sm ${cur?'':'primary'}" type="button" data-a="ad" data-n="${i}" ${cur?'disabled':''}>${cur?'Gewählt':'Wählen'}</button></div></div>`}).join('');
 }
-function rebuildStand(){buildStand({name:G.name,price:money(G.price),upg:G.upg,staff:G.staff})}
+function rebuildStand(){migrate();buildStand({name:G.name,price:money(G.price),lv:G.lv,staff:G.staff})}
 
 /* ---------- Aktionen ---------- */
 function onPlanClick(e){
@@ -438,13 +509,13 @@ function onPlanClick(e){
   if(t.dataset.a==='fold'){setFold(!folded);return}
   const a=t.dataset.a,k=t.dataset.k,n=+t.dataset.n;
   if(a==='start'){startDay();return}
-  if(a==='buy'){buy(k,n);renderTop();renderBody();renderFoot()}
+  if(a==='buy'){const d=+t.dataset.d||0;if(d===.12&&n===9999){const sp=mods().storage-G.stock[k];if(sp<SUP[k].pack*3){buy(k,n,0)}else buy(k,n,d)}else buy(k,n,d);renderTop();renderBody();renderFoot()}
   else if(a==='unbuy'){unbuy(k,n);renderTop();renderBody();renderFoot()}
   else if(a==='loan'){takeLoan();renderTop();renderBody();renderFoot()}
   else if(a==='auto'){autoBuy();renderTop();renderBody();renderFoot()}
   else if(a==='rec'){Object.assign(G.recipe,recommended());renderBody()}
   else if(a==='loc'){G.loc=n;G.locs[n].visited=true;buildWorld(n);auAmbient({loc:n});renderAll();toast(`Umzug zu: ${LOCS[n].n}`)}
-  else if(a==='upg'){const u=UPGS.find(x=>x.id===k);if(G.cash>=u.cost){G.cash-=u.cost;G.upg[k]=true;rebuildStand();renderAll();toast(`${u.ic} ${u.n} gekauft!`);sfx('buy')}}
+  else if(a==='upg'){const tr=TRACKS.find(x=>x.id===k),nx=tr.lv[lvl(k)+1];if(nx&&G.cash>=nx.cost){G.cash-=nx.cost;G.lv[k]++;rebuildStand();renderAll();toast(`${tr.ic} ${nx.n} – ausgebaut!`);sfx('buy')}}
   else if(a==='staff'){G.staff[k]=!G.staff[k];if(!G.staff[k])delete G.staff[k];rebuildStand();renderAll()}
   else if(a==='ad'){G.ad=n;renderAll()}
   saveGame();
@@ -480,11 +551,16 @@ function renderReport(){
   const tips=[];
   if(S.lostExp>S.sold*.35&&S.lostExp>5)tips.push(`💲 ${S.lostExp} Kunden fanden dich zu teuer – senke den Preis oder wähle einen Standort mit mehr Kaufkraft.`);
   if(S.lostStock>3)tips.push('🚫 Du warst zeitweise ausverkauft. Kaufe mehr ein (Auto-Einkauf hilft) oder prüfe das Lager.');
-  if(S.lostWait+S.lostFull>S.sold*.25&&S.lostWait+S.lostFull>4)tips.push('⌛ Viele Kunden gingen wegen langer Schlangen. Kassierer, Elektro-Presse, größere Theke oder Verkaufswagen helfen.');
+  if(S.lostWait+S.lostFull>S.sold*.25&&S.lostWait+S.lostFull>4)tips.push('⌛ Viele Kunden gingen wegen langer Schlangen. Stand, Kasse, Presse oder ein Kassierer machen dich schneller.');
   if(S.sold>=5&&R.avgTaste<.6)tips.push(`🍋 Der Geschmack war nur bei ${Math.round(R.avgTaste*100)} %. Heute: ${G.W.temp} °C – ideal wären ca. ${Math.round(idealIce(G.W.temp))} Eiswürfel pro Becher.`);
-  if(R.iceLost>0)tips.push(`🧊 ${R.iceLost} Eiswürfel sind über Nacht geschmolzen. Eine Kühlbox verhindert das.`);
+  if(R.iceLost>0)tips.push(`🧊 ${R.iceLost} Eiswürfel sind über Nacht geschmolzen. Eine bessere Kühlung verhindert das.`);
   if(S.sold>=10&&S.lostExp<S.sold*.05&&G.price<LOCS[G.loc].wealth*2)tips.push('💡 Fast niemand findet dich zu teuer – du könntest den Preis testweise anheben.');
   if(!tips.length)tips.push('👍 Läuft rund! Probiere neue Standorte oder Upgrades aus.');
+  const fbE=Object.entries(S.fb).sort((a,b)=>b[1]-a[1]);
+  const fbHtml=fbE.length?`<div class="tip">🗣️ <b>Kundenstimmen:</b> ${fbE.slice(0,3).map(([k,n])=>`${FB[k][0]} ${n}× „${FB[k][1]}“`).join(' · ')}<br><small>Tipp: ${FB[fbE[0][0]][2]}.</small></div>`:(S.sold>=5?'<div class="tip">🗣️ <b>Kundenstimmen:</b> Allen hat es geschmeckt! 😋</div>':'');
+  let priceHtml='';if(S.lims.length>=8){const ls=S.lims.slice().sort((a,b)=>a-b);let best=G.price,bv=0;for(let p=.25;p<=6;p+=.05){const n=ls.filter(l=>l>=p).length;const v=Math.min(n,S.sold+S.lostFull+S.lostWait+S.lostStock+ (p<G.price?S.lostExp:0))*p;if(v>bv){bv=v;best=p}}
+    const med=ls[Math.floor(ls.length/2)];priceHtml=`<div class="tip">💲 <b>Preis-Check:</b> Die Hälfte deiner Besucher hätte bis ${money(med)} gezahlt. Heute wäre ein Preis um ${money(Math.round(best*20)/20)} am lohnendsten gewesen (du: ${money(G.price)}).</div>`}
+  const repHtml=S.sold>=3?`<div class="kv" style="grid-template-columns:120px 1fr 90px"><span>Ruf (Geschmack)</span><div>${bar(L.rep*100,'y')}</div><small>${Math.round(S.rep0*100)} → ${Math.round(L.rep*100)} %</small></div>`:'';
   $('#report').innerHTML=`<div class="card"><h2 style="margin:0 0 2px">Tagesbericht – Tag ${G.day}</h2>
    <p style="margin:0">${lc.ic} ${lc.n} · ${w.i} ${w.n}, ${G.W.temp} °C</p>
    <table class="tbl"><tr><td>🥤 Verkaufte Becher</td><td>${S.sold} von ${R.total} Besuchern</td></tr>
@@ -493,8 +569,9 @@ function renderReport(){
    <div class="kv" style="grid-template-columns:120px 1fr 90px"><span>Zufriedenheit</span><div id="rb1">${bar(S.sat0)}</div><small>${pct(S.sat0)} → ${pct(L.sat)} %</small></div>
    <div class="kv" style="grid-template-columns:120px 1fr 90px"><span>Beliebtheit</span><div id="rb2">${bar(S.pop0,'y')}</div><small>${pct(S.pop0)} → ${pct(L.pop)} %</small></div>
    <div class="kv" style="grid-template-columns:120px 1fr 90px"><span>Kundenstimmung</span><div>${bar(S.sold?S.happy/S.sold*100:0)}</div><small>😊${S.happy} 😐${S.meh} 😞${S.sad}</small></div>
+   ${repHtml}
    <p class="note">Verloren: ${S.lostExp} zu teuer · ${S.lostFull} Schlange voll · ${S.lostStock} ausverkauft · ${S.lostWait} zu lange gewartet</p>
-   ${tips.map(t=>`<div class="tip">${t}</div>`).join('')}
+   ${fbHtml}${priceHtml}${tips.map(t=>`<div class="tip">${t}</div>`).join('')}
    <div class="row" style="margin-top:12px"><button class="primary" type="button" id="bNext">${G.mode==='challenge'&&G.day>=30?'🏁 Endergebnis':'Nächster Tag ▶'}</button></div></div>`;
   show('report',true);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -593,6 +670,6 @@ async function boot(data){
   show('loader',false);toMenu();
   requestAnimationFrame(loop);
 }
-function newGameStub(){return {name:'Omas Limo',price:1.5,upg:{},staff:{},loc:0,W:{key:'sunny',temp:25},mk:{lemon:1,sugar:1,ice:1,cup:1}}}
+function newGameStub(){return {name:'Omas Limo',price:1.5,upg:{},lv:{counter:2,comfort:2,sign:2,pitch:1,cool:1},locs:LOCS.map(()=>({pop:30,sat:55,rep:.5})),debt:0,staff:{},loc:0,W:{key:'sunny',temp:25},mk:{lemon:1,sugar:1,ice:1,cup:1}}}
 try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({s:lastSave||(G?JSON.stringify(G):'')}))}catch(e){}
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});

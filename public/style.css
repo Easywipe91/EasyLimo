@@ -150,3 +150,4 @@ button.sm{padding:4px 9px;font-size:.85rem}
 #acc .row input{min-width:0;flex:1}
 #accIn{padding:10px 0 4px}
 #accMsg.err{color:#c0392b}
+.pips{display:inline-flex;gap:4px}.pips i{width:10px;height:10px;border-radius:50%;background:#e3e6ee;display:block}.pips i.on{background:var(--lemon-d,#f2b705);box-shadow:0 0 0 2px #fff3c4}
