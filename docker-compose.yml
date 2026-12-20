@@ -1,13 +1,14 @@
-# EasyLimo – Limo-Imperium 3D
-# Der Container holt sich das Spiel selbst aus dem Repo und prüft regelmäßig auf Updates.
+# EasyLimo – Limo-Imperium 3D mit Konten (Benutzername + Passwort)
+# Der Container holt sich Spiel und Server selbst aus dem Repo und prüft regelmäßig auf Updates.
 # Erreichbar unter http://<NAS-IP>:7791
+# Konten und Spielstände liegen im Volume "easylimo-accounts" (bleibt bei Updates erhalten).
 #
-# Ist das Repo privat, in der .env neben dieser Datei einen GitHub-Token hinterlegen:
-#   GITHUB_TOKEN=ghp_xxx   (nur Leserecht auf dieses Repo, nie ins Repo committen)
+# Ist das Repo privat: GITHUB_TOKEN eintragen (fine-grained Token, nur Contents: Read auf EasyLimo).
+# Den Token nur auf dem NAS eintragen, nie ins Repo committen.
 
 services:
   easylimo:
-    image: nginx:alpine
+    image: node:22-alpine
     container_name: easylimo
     restart: unless-stopped
     ports:
@@ -18,10 +19,15 @@ services:
       - BRANCH=main
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       - PULL_INTERVAL=300
+      - PORT=80
+      - DATA_DIR=/data
+      - ALLOW_REGISTER=true   # auf false setzen, wenn keine neuen Konten mehr erstellt werden sollen
+      - MAX_USERS=500
     volumes:
-      - easylimo-data:/app
+      - easylimo-app:/app
+      - easylimo-accounts:/data
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/api/ping || exit 1"]
       interval: 60s
       timeout: 5s
       retries: 3
@@ -29,7 +35,6 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        set -e
         apk add --no-cache git >/dev/null
         URL="$$REPO_URL"
         if [ -n "$$GITHUB_TOKEN" ]; then URL="https://x-access-token:$$GITHUB_TOKEN@$${REPO_URL#https://}"; fi
@@ -43,26 +48,31 @@ services:
           fi
         }
         until sync_repo; do echo "[easylimo] Git-Sync fehlgeschlagen, neuer Versuch in 30 s"; sleep 30; done
-        rm -rf /usr/share/nginx/html
-        ln -s /app/repo/public /usr/share/nginx/html
-        cat > /etc/nginx/conf.d/default.conf <<'NGINX'
-        server {
-          listen 80;
-          root /usr/share/nginx/html;
-          index index.html;
-          location / {
-            add_header Cache-Control "no-cache";
-            try_files $$uri $$uri/ /index.html;
-          }
-        }
-        NGINX
+        start_server() { node /app/repo/server/server.js & SRV=$$!; }
+        start_server
         (
           while true; do
             sleep "$$PULL_INTERVAL"
-            if sync_repo >/dev/null 2>&1; then echo "[easylimo] Repo geprüft"; else echo "[easylimo] Git-Sync fehlgeschlagen"; fi
+            OLD=$$(git -C /app/repo rev-parse HEAD 2>/dev/null)
+            if sync_repo >/dev/null 2>&1; then
+              NEW=$$(git -C /app/repo rev-parse HEAD)
+              if [ "$$OLD" != "$$NEW" ]; then echo "[easylimo] Update geholt: $$NEW"; fi
+              echo "$$NEW" > /app/.head
+            else
+              echo "[easylimo] Git-Sync fehlgeschlagen"
+            fi
           done
         ) &
-        exec nginx -g 'daemon off;'
+        # Server neu starten, wenn sich server/ geändert hat (Spieldateien brauchen keinen Neustart)
+        LAST=$$(git -C /app/repo rev-parse HEAD:server)
+        trap 'kill $$SRV 2>/dev/null; exit 0' TERM INT
+        while true; do
+          sleep 30 & wait $$!
+          CUR=$$(git -C /app/repo rev-parse HEAD:server 2>/dev/null)
+          if [ -n "$$CUR" ] && [ "$$CUR" != "$$LAST" ]; then echo "[easylimo] Server wird neu gestartet"; kill $$SRV; wait $$SRV 2>/dev/null; start_server; LAST=$$CUR; fi
+          kill -0 $$SRV 2>/dev/null || { echo "[easylimo] Server beendet, starte neu"; start_server; }
+        done
 
 volumes:
-  easylimo-data:
+  easylimo-app:
+  easylimo-accounts:

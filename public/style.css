@@ -96,3 +96,10 @@ button.sm{padding:4px 9px;font-size:.85rem}
 
 #vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(30,20,60,.28) 100%)}
 .chip[data-snd]{cursor:pointer;padding:7px 10px}
+
+#acc{background:#fff8d9;border-radius:12px;padding:4px 12px 10px;margin-top:10px}
+#acc label small{font-weight:400;color:var(--mute)}
+#menu input[type=password]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;user-select:text}
+#acc .row input{min-width:0;flex:1}
+#accIn{padding:10px 0 4px}
+#accMsg.err{color:#c0392b}

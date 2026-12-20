@@ -23,6 +23,15 @@
 <div id="menu" class="hidden">
   <div class="card">
     <div class="row"><div class="logo">🍋</div><div><h1>Limo-Imperium 3D</h1><p>Baue dein Limonaden-Imperium auf – vom Gartenzaun bis zum Jahrmarkt.</p></div></div>
+    <div id="acc" class="hidden">
+      <div id="accOut">
+        <label for="accName">Konto <small>(speichert deinen Fortschritt auf dem Server)</small></label>
+        <div class="row"><input id="accName" type="text" maxlength="20" placeholder="Benutzername" autocomplete="username"><input id="accPass" type="password" maxlength="64" placeholder="Passwort" autocomplete="current-password"></div>
+        <div class="row" style="margin-top:8px"><button id="accLogin" type="button" class="primary">Anmelden</button><button id="accReg" type="button">Konto erstellen</button></div>
+        <div class="help" id="accMsg">Ohne Konto wird nur in diesem Browser gespeichert.</div>
+      </div>
+      <div id="accIn" class="hidden row sp"><span>☁️ Angemeldet als <b id="accUser"></b></span><button id="accLogout" type="button" class="sm">Abmelden</button></div>
+    </div>
     <label for="bizName">Name deines Stands</label>
     <input id="bizName" type="text" maxlength="22" value="Omas Limo" autocomplete="off">
     <label>Spielmodus</label>
@@ -58,6 +67,7 @@
 <script src="three.min.js"></script>
 <script src="scene.js"></script>
 <script src="audio.js"></script>
+<script src="account.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

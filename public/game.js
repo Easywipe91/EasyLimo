@@ -315,8 +315,8 @@ function nextDay(){
 function clearSimMeshes(){if(SIM)SIM.custs.forEach(c=>removeMesh(c.mesh));SIM=null}
 
 /* ---------- Speichern ---------- */
-function saveGame(){try{lastSave=JSON.stringify(G);localStorage.setItem(SAVE_KEY,lastSave)}catch(e){}}
-function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function saveGame(){try{lastSave=JSON.stringify(G);if(ACC.user)accPush(G);else localStorage.setItem(SAVE_KEY,lastSave)}catch(e){}}
+function loadSave(){if(ACC.user)return ACC.save?JSON.parse(JSON.stringify(ACC.save)):null;try{const s=localStorage.getItem(SAVE_KEY);return s?JSON.parse(s):null}catch(e){return null}}
 
 /* ---------- UI-Helfer ---------- */
 function show(id,v){$('#'+id).classList.toggle('hidden',!v)}
@@ -328,7 +328,7 @@ function renderTop(){
   if(!G)return;const L=G.locs[G.loc],lc=LOCS[G.loc];
   const wk=phase==='day'||phase==='report'?G.W:G.fc,w=WEATHER[wk.key];
   const dayTxt=G.mode==='challenge'?`Tag ${G.day}/30`:`Tag ${G.day}`;
-  $('#top').innerHTML=`<div class="chip">🍋 ${esc(G.name)} <small>${dayTxt}</small></div>
+  $('#top').innerHTML=`<div class="chip">🍋 ${esc(G.name)} <small>${dayTxt}</small></div>${ACC.user?`<div class="chip" title="Angemeldet, Fortschritt wird im Konto gespeichert">☁️ ${esc(ACC.user)}</div>`:''}
    <div class="chip cash">💰 ${money(G.cash)}</div>
    <div class="chip">${lc.ic} ${lc.n}</div>
    <div class="chip">${w.i} ${wk.temp}°C <small>${phase==='day'||phase==='report'?w.n:'Prognose'}</small></div>
@@ -494,16 +494,35 @@ function showFinal(){
   $('#report').innerHTML=`<div class="card" style="text-align:center"><div class="logo">🏆</div><h1>Challenge geschafft!</h1><p>30 Tage sind vorbei.</p>
    <h2 style="margin:6px 0">${money(c)}</h2><p><b>Rang: ${rank}</b></p><p>${G.totalServed} Becher verkauft · ${money(G.totalIncome)} Umsatz</p>
    <div class="row" style="justify-content:center;margin-top:12px"><button class="primary" type="button" id="bAgain">Neues Spiel</button></div></div>`;
-  show('report',true);try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+  show('report',true);if(ACC.user)accDelete();else try{localStorage.removeItem(SAVE_KEY)}catch(e){}
   $('#bAgain').onclick=()=>{show('report',false);toMenu()};
 }
 
 /* ---------- Menü & Start ---------- */
 function toMenu(){
   phase='menu';show('planner',false);show('hud',false);show('top',false);show('menu',true);clearSimMeshes();sceneShift(0);
-  $('#btnContinue').classList.toggle('hidden',!(loadSave()||pendingResume));
+  renderAcc();$('#btnContinue').classList.toggle('hidden',!hasSave());
 }
 let pendingResume=null;
+const hasSave=()=>ACC.user?!!ACC.save:!!(loadSave()||pendingResume);
+function renderAcc(){
+  $('#acc').classList.toggle('hidden',!ACC.ok);
+  $('#accOut').classList.toggle('hidden',!!ACC.user);$('#accIn').classList.toggle('hidden',!ACC.user);
+  $('#accUser').textContent=ACC.user||'';$('#accReg').classList.toggle('hidden',!ACC.reg);
+}
+function accMsg(t,err){const m=$('#accMsg');m.textContent=t;m.classList.toggle('err',!!err)}
+async function accGo(kind){
+  const n=$('#accName').value.trim(),p=$('#accPass').value;
+  if(n.length<3){accMsg('Der Benutzername braucht mindestens 3 Zeichen.',1);return}
+  if(p.length<6){accMsg('Das Passwort braucht mindestens 6 Zeichen.',1);return}
+  accMsg('Moment …');$('#accLogin').disabled=$('#accReg').disabled=true;
+  const r=await accAuth(kind,n,p);$('#accLogin').disabled=$('#accReg').disabled=false;
+  if(!r.ok){accMsg(r.err,1);return}
+  $('#accPass').value='';accMsg('');
+  /* Neues Konto ohne Cloud-Spielstand: vorhandenen Browser-Spielstand übernehmen */
+  if(!ACC.save){try{const s=localStorage.getItem(SAVE_KEY);if(s){accPush(JSON.parse(s));toast('Dein Browser-Spielstand wurde ins Konto übernommen.')}}catch(e){}}
+  renderAcc();$('#btnContinue').classList.toggle('hidden',!hasSave());
+}
 function beginPlan(){
   show('menu',false);show('top',true);show('planner',true);phase='plan';tab='buy';
   buildWorld(G.loc);rebuildStand();setSign(G.name,money(G.price));setWeatherFx(G.fc.key);setDayTime(.22);
@@ -514,7 +533,10 @@ function bindUI(){
   $('#mCareer').onclick=()=>{gameMode='career';$('#mCareer').classList.add('on');$('#mChallenge').classList.remove('on')};
   $('#mChallenge').onclick=()=>{gameMode='challenge';$('#mChallenge').classList.add('on');$('#mCareer').classList.remove('on')};
   $('#btnStart').onclick=()=>{newGame(($('#bizName').value||'Omas Limo').trim().slice(0,22),gameMode);beginPlan()};
-  $('#btnContinue').onclick=()=>{const s=pendingResume||loadSave();if(!s)return;G=s;beginPlan()};
+  $('#btnContinue').onclick=()=>{const s=ACC.user?loadSave():(pendingResume||loadSave());if(!s)return;G=s;beginPlan()};
+  $('#accLogin').onclick=()=>accGo('login');$('#accReg').onclick=()=>accGo('register');
+  $('#accPass').addEventListener('keydown',e=>{if(e.key==='Enter')accGo('login')});
+  $('#accLogout').onclick=async()=>{await accLogout();accMsg('Du bist abgemeldet.');renderAcc();$('#btnContinue').classList.toggle('hidden',!hasSave())};
   $('#planner').addEventListener('click',onPlanClick);
   $('#top').addEventListener('click',e=>{const c=e.target.closest('[data-snd]');if(!c)return;if(c.dataset.snd==='sfx')auSetSfx(!AU.sfxOn);else auSetMusic(!AU.musOn);renderTop()});
   addEventListener('pointerdown',auStart,{passive:true});
@@ -553,6 +575,7 @@ async function boot(data){
   rebuildStand();setP(90,'Mische Zitronen …');await wait(40);
   G=null;bindUI();
   if(data&&data.s){try{pendingResume=JSON.parse(data.s)}catch(e){}}
+  setP(96,'Prüfe Konto …');await accInit();
   setP(100,'Fertig!');await wait(250);
   show('loader',false);toMenu();
   requestAnimationFrame(loop);
