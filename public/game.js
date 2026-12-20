@@ -112,7 +112,7 @@ function setupDay(first){
   G.fc=fk===key?{key,temp:G.W.temp+Math.round(rand(-2,2))}:{key:fk,temp:Math.round(rand(WEATHER[fk].t[0],WEATHER[fk].t[1]))};
   for(const k in G.mk)G.mk[k]=clamp(1+(G.mk[k]-1)*.6+rand(-.12,.12),.8,1.3);
   if(first)for(const k in G.mk)G.mk[k]=1;
-  G.spent=0;
+  G.spent=0;G.bought={};
 }
 
 /* ---------- Werte aus Upgrades/Personal ---------- */
@@ -161,8 +161,16 @@ function buy(k,units){
   const m=mods(),up=unitPrice(k),space=m.storage-G.stock[k];
   const n=Math.floor(Math.min(units,space,G.cash/up+1e-9));
   if(n<=0){toast(space<=0?'Lager ist voll.':'Nicht genug Geld.');return 0}
-  G.stock[k]+=n;const c=n*up;G.cash-=c;G.spent+=c;return n;
+  G.stock[k]+=n;const c=n*up;G.cash-=c;G.spent+=c;
+  G.bought=G.bought||{};const b=G.bought[k]||(G.bought[k]={n:0,c:0});b.n+=n;b.c+=c;return n;
 }
+/* Heute Gekauftes zurückgeben (voller Preis) */
+function unbuy(k,units){
+  const b=(G.bought||{})[k];if(!b||b.n<=0){toast('Davon hast du heute nichts gekauft.');return 0}
+  const n=Math.min(units,b.n,G.stock[k]);if(n<=0)return 0;
+  const c=b.c/b.n*n;b.n-=n;b.c-=c;G.stock[k]-=n;G.cash+=c;G.spent=Math.max(0,G.spent-c);return n;
+}
+function takeLoan(){G.cash+=50;G.debt=(G.debt||0)+55;toast('👵 Oma leiht dir $50. Du zahlst $55 nach und nach von deinen Einnahmen zurück.');sfx('coin')}
 function autoBuy(){
   const m=mods(),r=G.recipe,N=Math.round(expTraffic()*.8),pitchers=Math.ceil(N/m.pitcher);
   const need={lemon:pitchers*r.lemon,sugar:pitchers*r.sugar,ice:N*r.ice,cup:N};
@@ -174,7 +182,6 @@ function autoBuy(){
 function weightedGroup(mix){let t=0;for(const k in mix)t+=mix[k];let r=Math.random()*t;for(const k in mix){r-=mix[k];if(r<=0)return k}return 'adult'}
 function startDay(){
   const co=dayCosts();
-  if(G.cash<co.total-1e-9){toast('Nicht genug Geld für Miete, Personal und Werbung.');return}
   G.cash-=co.total;const m=mods(),L=LOCS[G.loc],nw=news()||{};
   if(m.iceFree)G.stock.ice=Math.min(m.storage,G.stock.ice+m.iceFree);
   const N=Math.max(3,Math.round(expTraffic()*rand(.92,1.08)));
@@ -301,7 +308,7 @@ function finishDay(){
   G.history.push({d:G.day,inc:S.income,net});if(G.history.length>60)G.history.shift();
   S.res={dPop,iceLost:iceBefore-G.stock.ice,net,total,avgTaste:S.sold?S.tasteSum/S.sold:0};
   while(G.ms<MILES.length&&G.cash>=MILES[G.ms]){toast(`🏆 Meilenstein: ${money(MILES[G.ms])} auf dem Konto!`);sfx('miles');G.ms++}
-  if(G.cash<3&&!G.stock.cup&&!G.loanUsed){G.loanUsed=true;G.cash+=50;toast('👵 Oma leiht dir einmalig $50, damit du weitermachen kannst.')}
+  if(G.debt>0&&S.income>0){const pay=Math.min(G.debt,S.income*.3);G.debt-=pay;G.cash-=pay;S.res.repay=pay;if(G.debt<.01){G.debt=0;toast('👵 Omas Kredit ist komplett zurückgezahlt!')}}
   sfx('end');auAmbient({on:false});auMusicMode('plan');
   saveGame();renderTop();show('hud',false);renderReport();
 }
@@ -348,9 +355,9 @@ function setFold(v){folded=v;$('#planner').classList.toggle('folded',v);renderPl
 const TABS=[['buy','🛒 Einkauf'],['recipe','🍋 Rezept & Preis'],['loc','📍 Standort'],['upg','🔧 Upgrades'],['staff','👥 Personal'],['ads','📣 Werbung']];
 function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<button type="button" class="${tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('')}
 function renderFoot(){
-  const co=dayCosts(),ok=G.cash>=co.total-1e-9;
+  const co=dayCosts(),ok=true,short=G.cash<co.total-1e-9;
   const warn=!G.stock.cup?'⚠️ Du hast keine Becher! ':(!G.stock.lemon&&G.recipe.lemon>0?'⚠️ Keine Zitronen im Lager! ':'');
-  $('#planFoot').innerHTML=`<div class="sum">${warn?`<b class="bad">${warn}</b>`:''}<span class="dsk">Tageskosten: Miete ${money(co.rent)} · Personal ${money(co.wages)} · Werbung ${money(co.ad)} = </span><span class="mob">Kosten </span><b>${money(co.total)}</b> · <span class="dsk">Erwartet </span>ca. ${Math.round(expTraffic())} Passanten</div>
+  $('#planFoot').innerHTML=`<div class="sum">${warn?`<b class="bad">${warn}</b>`:''}<span class="dsk">Tageskosten: Miete ${money(co.rent)} · Personal ${money(co.wages)} · Werbung ${money(co.ad)} = </span><span class="mob">Kosten </span><b>${money(co.total)}</b> · <span class="dsk">Erwartet </span>ca. ${Math.round(expTraffic())} Passanten${short?' · <b class="bad">Kasse reicht nicht, der Rest geht ins Minus</b>':''}${G.debt>0?` · 👵 Schulden ${money(G.debt)}`:''}</div>
    <button class="primary" type="button" data-a="start" style="width:100%;padding:11px" ${ok?'':'disabled'}>▶ Tag starten</button>`;
 }
 function renderBody(){
@@ -365,8 +372,9 @@ function bodyBuy(){
     const s=SUP[k],up=unitPrice(k),base=s.price*(k==='cup'?m.cupCost:k==='lemon'?m.lemonCost:1),tr=up/base,arrow=tr>1.03?'<span class="bad">▲</span>':tr<.97?'<span class="good">▼</span>':'';
     return `<div class="item"><div class="row sp"><h4>${s.ic} ${s.n}</h4><small>${money(up)} / Stk. ${arrow}</small></div>
       <div class="kv" style="grid-template-columns:1fr 70px"><div>${bar(G.stock[k]/m.storage*100,k==='ice'?'b':'y')}</div><span style="text-align:right">${G.stock[k]} / ${m.storage}</span></div>
-      <div class="btns"><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack}">+${s.pack} · ${money(s.pack*up)}</button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack*5}">+${s.pack*5}</button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="9999">Max.</button></div></div>`}).join('');
-  return `<div class="btns" style="margin:0 0 10px"><button class="primary" type="button" data-a="auto">⚡ Auto-Einkauf für den Tag</button></div>
+      <div class="btns"><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack}">+${s.pack} · ${money(s.pack*up)}</button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="${s.pack*5}">+${s.pack*5}</button><button class="sm" type="button" data-a="buy" data-k="${k}" data-n="9999">Max.</button>${(G.bought&&G.bought[k]&&G.bought[k].n>0)?`<button class="sm" type="button" data-a="unbuy" data-k="${k}" data-n="${s.pack}" title="Heute gekaufte Ware zurückgeben">−${Math.min(s.pack,G.bought[k].n)}</button><button class="sm" type="button" data-a="unbuy" data-k="${k}" data-n="9999">↩ alles (${G.bought[k].n})</button>`:''}</div></div>`}).join('');
+  const co=dayCosts(),low=G.cash<Math.max(15,co.total);
+  return `<div class="btns" style="margin:0 0 10px"><button class="primary" type="button" data-a="auto">⚡ Auto-Einkauf für den Tag</button>${low?'<button type="button" data-a="loan">👵 Oma fragen (+$50)</button>':''}</div>${G.debt>0?`<p class="note">👵 Du schuldest Oma noch <b>${money(G.debt)}</b>. Es gehen automatisch 30 % der Tageseinnahmen an sie.</p>`:''}
    <p class="note">Eis schmilzt über Nacht${m.iceKeep?' – <b class="good">nicht mit deiner Kühlbox!</b>':' – eine Kühlbox hilft.'} Ein Krug ergibt ${m.pitcher} Becher.</p>${rows}`;
 }
 function bodyRecipe(){
@@ -431,6 +439,8 @@ function onPlanClick(e){
   const a=t.dataset.a,k=t.dataset.k,n=+t.dataset.n;
   if(a==='start'){startDay();return}
   if(a==='buy'){buy(k,n);renderTop();renderBody();renderFoot()}
+  else if(a==='unbuy'){unbuy(k,n);renderTop();renderBody();renderFoot()}
+  else if(a==='loan'){takeLoan();renderTop();renderBody();renderFoot()}
   else if(a==='auto'){autoBuy();renderTop();renderBody();renderFoot()}
   else if(a==='rec'){Object.assign(G.recipe,recommended());renderBody()}
   else if(a==='loc'){G.loc=n;G.locs[n].visited=true;buildWorld(n);auAmbient({loc:n});renderAll();toast(`Umzug zu: ${LOCS[n].n}`)}
@@ -478,7 +488,7 @@ function renderReport(){
   $('#report').innerHTML=`<div class="card"><h2 style="margin:0 0 2px">Tagesbericht – Tag ${G.day}</h2>
    <p style="margin:0">${lc.ic} ${lc.n} · ${w.i} ${w.n}, ${G.W.temp} °C</p>
    <table class="tbl"><tr><td>🥤 Verkaufte Becher</td><td>${S.sold} von ${R.total} Besuchern</td></tr>
-   <tr><td>Einnahmen</td><td>${money(S.income)}</td></tr><tr><td>Miete</td><td>−${money(S.cost.rent)}</td></tr><tr><td>Personal</td><td>−${money(S.cost.wages)}</td></tr><tr><td>Werbung</td><td>−${money(S.cost.ad)}</td></tr><tr><td>Einkäufe (heute)</td><td>−${money(G.spent)}</td></tr>
+   <tr><td>Einnahmen</td><td>${money(S.income)}</td></tr><tr><td>Miete</td><td>−${money(S.cost.rent)}</td></tr><tr><td>Personal</td><td>−${money(S.cost.wages)}</td></tr><tr><td>Werbung</td><td>−${money(S.cost.ad)}</td></tr><tr><td>Einkäufe (heute)</td><td>−${money(G.spent)}</td></tr>${S.res&&S.res.repay?`<tr><td>👵 an Oma zurück</td><td>−${money(S.res.repay)}</td></tr>`:''}
    <tr class="tot"><td>Kassenänderung</td><td class="${R.net>=0?'good':'bad'}">${R.net>=0?'+':''}${money(R.net)}</td></tr></table>
    <div class="kv" style="grid-template-columns:120px 1fr 90px"><span>Zufriedenheit</span><div id="rb1">${bar(S.sat0)}</div><small>${pct(S.sat0)} → ${pct(L.sat)} %</small></div>
    <div class="kv" style="grid-template-columns:120px 1fr 90px"><span>Beliebtheit</span><div id="rb2">${bar(S.pop0,'y')}</div><small>${pct(S.pop0)} → ${pct(L.pop)} %</small></div>
