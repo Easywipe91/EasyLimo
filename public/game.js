@@ -187,7 +187,7 @@ function startDay(){
     sold:0,income:0,lostExp:0,lostFull:0,lostStock:0,lostWait:0,tasteSum:0,scoreSum:0,happy:0,meh:0,sad:0,N,cost:co,
     sat0:G.locs[G.loc].sat,pop0:G.locs[G.loc].pop,nextTip:0,tipFull:false};
   makePitcher(true);
-  phase='day';paused=false;speed=1;
+  phase='day';paused=false;speed=1;document.body.classList.add('day');
   setWeatherFx(G.W.key);setDayTime(0);
   show('planner',false);show('hud',true);renderTop();sceneShift(0);setSpeedUI();
   tick(`${WEATHER[G.W.key].i} ${WEATHER[G.W.key].n}, ${G.W.temp} °C – der Stand öffnet!`);
@@ -308,7 +308,7 @@ function finishDay(){
 function nextDay(){
   if(G.mode==='challenge'&&G.day>=30){showFinal();return}
   G.day++;setupDay(false);
-  phase='plan';show('report',false);show('planner',true);show('hud',false);
+  phase='plan';document.body.classList.remove('day');show('report',false);show('planner',true);show('hud',false);
   clearSimMeshes();setWeatherFx(G.fc.key);setDayTime(.22);
   tab='buy';folded=false;$('#planner').classList.remove('folded');renderAll();sceneShift(250);saveGame();auAmbient({loc:G.loc,weather:G.fc.key,on:false});
 }
@@ -340,7 +340,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function renderAll(){renderTop();renderPlanHead();renderTabs();renderBody();renderFoot()}
 function renderPlanHead(){
   const w=WEATHER[G.fc.key],nw=news(),co=dayCosts();
-  $('#planHead').innerHTML=`<button type="button" class="grip" data-a="fold" aria-label="Planer ein- oder ausklappen"><i></i></button><div class="fc"><b style="font-size:1.05rem">${G.mode==='challenge'?`Tag ${G.day} von 30`:`Tag ${G.day}`}</b><span class="chip" style="box-shadow:none;background:#f4f6fb">${w.i} ${w.n}, ca. ${G.fc.temp} °C</span><small class="dsk" style="color:var(--mute)">Prognose · ca. 80 % sicher</small><button type="button" class="sm fold" data-a="fold">${folded?'▲ Planer':'▼ Szene'}</button></div>
+  $('#planHead').innerHTML=`<div class="fc"><b style="font-size:1.05rem">${G.mode==='challenge'?`Tag ${G.day} von 30`:`Tag ${G.day}`}</b><span class="chip" style="box-shadow:none;background:#f4f6fb">${w.i} ${w.n}, ca. ${G.fc.temp} °C</span><small class="dsk" style="color:var(--mute)">Prognose · ca. 80 % sicher</small></div>
    ${nw?`<div class="news">📰 <b class="dsk">Zeitung:</b> ${esc(nw.t)}</div>`:`<div class="news dsk" style="background:#f4f6fb">📰 Heute nichts Besonderes in den Nachrichten.</div>`}`;
 }
 let folded=false;
@@ -454,6 +454,7 @@ function updateHud(){
   $('#clock').textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} Uhr`;
   $('#dayBar').style.width=pct(S.t/DAY*100)+'%';
   $('#sold').style.display=S.soldOut?'inline':'none';
+  {const net=S.income-S.cost.total-G.spent,e=$('#net');e.innerHTML=`<small>${S.sold} verkauft · </small>${net>=0?'Gewinn':'Verlust'} <b>${net>=0?'+':'−'}${money(Math.abs(net))}</b>`;e.classList.toggle('neg',net<0)}
   $('#liveStats').innerHTML=`<span>🥤 Verkauft <b>${S.sold}</b></span><span>💰 <b>${money(S.income)}</b></span><span>🚶 Schlange <b>${S.queue.length}/${m.queueCap}</b></span><span title="zu teuer / Schlange voll / ausverkauft / zu lange gewartet">❌ <b>${S.lostExp+S.lostFull+S.lostStock+S.lostWait}</b><span class="dsk"> (<b>${S.lostExp}</b> teuer · <b>${S.lostFull}</b> voll · <b>${S.lostStock}</b> leer · <b>${S.lostWait}</b> Warten)</span><span class="mob"> verloren</span></span><span>🫗 Krug <b>${S.pitcherCups}</b></span>`;
   $('#liveStock').innerHTML=['lemon','sugar','ice','cup'].map(k=>`<div>${SUP[k].ic}<span class="dsk"> ${SUP[k].n}</span> ${G.stock[k]}${bar(G.stock[k]/m.storage*100,k==='ice'?'b':'y')}</div>`).join('');
   renderTop();
@@ -502,7 +503,7 @@ function showFinal(){
 
 /* ---------- Menü & Start ---------- */
 function toMenu(){
-  phase='menu';show('planner',false);show('hud',false);show('top',false);show('menu',true);clearSimMeshes();sceneShift(0);
+  phase='menu';document.body.classList.remove('day');show('planner',false);show('hud',false);show('top',false);show('menu',true);clearSimMeshes();sceneShift(0);
   renderAcc();$('#btnContinue').classList.toggle('hidden',!hasSave());
 }
 let pendingResume=null;
@@ -551,7 +552,7 @@ function bindUI(){
   addEventListener('keydown',e=>{
     if(phase!=='day'||/INPUT|TEXTAREA/.test(e.target.tagName))return;
     if(e.code==='Space'){e.preventDefault();paused=!paused;setSpeedUI()}
-    else if(e.key==='1'||e.key==='2'||e.key==='3'){speed=[1,2,4][+e.key-1];paused=false;setSpeedUI()}
+    else if(/^[1-4]$/.test(e.key)){speed=[1,2,3,4][+e.key-1];paused=false;setSpeedUI()}
   });
 }
 

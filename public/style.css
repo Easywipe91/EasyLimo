@@ -67,6 +67,10 @@ button.sm{padding:4px 9px;font-size:.85rem}
 
 /* Tages-HUD */
 #hud{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(760px,calc(100vw - 20px));background:var(--panel);border-radius:16px;padding:10px 14px;box-shadow:0 8px 30px rgba(0,0,0,.22);z-index:20}
+#hud .hrow{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#hud .hrow+.hrow{margin-top:8px}
+#dayBarW{flex:1}
+#net{font-weight:600;color:var(--leaf-d);font-variant-numeric:tabular-nums}#net.neg{color:var(--red)}#net small{color:var(--mute);font-weight:400}
 #hud .stats{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;margin:8px 0}
 #hud .stats b{font-size:1rem}
 #hud .stock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:.78rem;color:var(--mute)}
@@ -100,9 +104,8 @@ button.sm{padding:4px 9px;font-size:.85rem}
   .chip.bars span{display:flex;align-items:center;gap:4px}
   .chip.bars span>span{width:34px!important}
   .chip.bars .bar{height:5px}
-  #planner{top:auto;bottom:0;left:0;width:100%;height:52vh;height:52dvh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom);transition:height .25s ease}
-  #planner.folded{height:auto}
-  #planner.folded .tabs,#planner.folded #planBody,#planner.folded .news{display:none}
+  #planner{top:calc(40px + env(safe-area-inset-top));bottom:0;left:0;width:100%;height:auto;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+  body.day #top{display:none}
   #planHead{padding:4px 12px 8px;position:relative}
   #planHead .fc{gap:6px;flex-wrap:nowrap}
   #planHead .fc .chip{font-size:.78rem;padding:3px 8px}
@@ -117,19 +120,20 @@ button.sm{padding:4px 9px;font-size:.85rem}
   .item{padding:8px 10px;margin-bottom:8px}
   .item h4{font-size:.95rem}
   .kv{grid-template-columns:72px 1fr 44px;gap:6px;font-size:.8rem}
-  .sl{grid-template-columns:92px 1fr 34px;gap:6px;font-size:.85rem}
+  .sl{grid-template-columns:84px 1fr 50px;gap:6px;font-size:.85rem}
   #planFoot{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
   #planFoot .sum{font-size:.78rem;margin-bottom:5px}
   #planFoot .primary{padding:9px!important}
-  #hud{bottom:0;width:100%;border-radius:16px 16px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-  #hud .stats{gap:10px;font-size:.78rem;margin:6px 0}
+  #hud{bottom:0;width:100%;border-radius:16px 16px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  #net{font-size:.95rem}#net small{display:block;font-size:.7rem}
+  .spd{gap:4px}
+  #hud .spd button.sm{padding:7px 8px;font-size:.82rem}
   #hud .stats b{font-size:.88rem}
   #hud .stock{gap:6px;font-size:.72rem}
-  #hud button.sm{padding:4px 7px;font-size:.78rem}
   #clock{font-size:.9rem}
   #ticker{top:44px}
   .tk{font-size:.78rem;padding:4px 10px}
-  #toasts{top:auto;bottom:calc(52dvh + 8px);left:8px;right:8px;align-items:center}
+  #toasts{top:auto;bottom:calc(120px + env(safe-area-inset-bottom));left:8px;right:8px;align-items:center}
   .toast{font-size:.82rem;max-width:100%}
   .card{padding:18px 16px}
   .card h1{font-size:1.5rem}
