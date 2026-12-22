@@ -40,7 +40,7 @@
       <button id="mChallenge" type="button">🏁 Challenge<small>30 Tage, so viel Geld wie möglich</small></button>
     </div>
     <label>Grafik</label>
-    <div class="gfxsel" id="gfxSel"><button type="button" data-g="auto">Auto</button><button type="button" data-g="high">Hoch</button><button type="button" data-g="mid">Mittel</button><button type="button" data-g="low">Niedrig</button></div>
+    <div class="gfxsel"><button type="button" data-g="auto">Auto</button><button type="button" data-g="high">Hoch</button><button type="button" data-g="mid">Mittel</button><button type="button" data-g="low">Niedrig</button></div>
     <div class="row" style="margin-top:16px"><button id="btnStart" class="primary" type="button">Spiel starten</button><button id="btnContinue" type="button" class="hidden">Fortsetzen</button></div>
     <div class="help">Ziehen = Kamera drehen · Mausrad / Pinch = Zoom · Leertaste = Pause · 1/2/3 = Tempo<br>Tipp: Mit warmem Wetter schmeckt mehr Eis, bei Kälte weniger. Zufriedene Kunden machen dich beliebt!</div>
   </div>
@@ -58,12 +58,21 @@
 <div id="hud" class="hidden">
   <div class="hrow"><b id="clock">09:00</b><div class="bar y" id="dayBarW"><i id="dayBar"></i></div><span id="sold">AUSVERKAUFT</span></div>
   <div class="hrow"><span id="net" class="net">±$0,00</span>
-    <span class="row spd"><button class="sm" id="bPause" type="button">⏸</button><button class="sm" data-sp="1" type="button">1×</button><button class="sm" data-sp="2" type="button">2×</button><button class="sm" data-sp="3" type="button">3×</button><button class="sm" data-sp="4" type="button">4×</button><button class="sm" id="bSkip" type="button">⏭ Skip</button></span></div>
+    <span class="row spd"><button class="sm" id="bPause" type="button">⏸</button><button class="sm" data-sp="1" type="button">1×</button><button class="sm" data-sp="2" type="button">2×</button><button class="sm" data-sp="3" type="button">3×</button><button class="sm" data-sp="4" type="button">4×</button><button class="sm" id="bSkip" type="button">⏭ Skip</button><button class="sm" id="bSet" type="button" aria-label="Einstellungen">⚙️</button></span></div>
   <div class="stats dsk" id="liveStats"></div>
   <div class="stock dsk" id="liveStock"></div>
 </div>
 
 <div id="report" class="hidden"></div>
+<div id="settings" class="hidden"><div class="card">
+  <h1>⚙️ Einstellungen</h1>
+  <label>Grafik</label>
+  <div class="gfxsel"><button type="button" data-g="auto">Auto</button><button type="button" data-g="high">Hoch</button><button type="button" data-g="mid">Mittel</button><button type="button" data-g="low">Niedrig</button></div>
+  <div class="help" id="setNow"></div>
+  <div class="row sp setrow"><span>Effekte</span><button type="button" class="sm" id="setSfx"></button></div>
+  <div class="row sp setrow"><span>Musik</span><button type="button" class="sm" id="setMus"></button></div>
+  <div class="row" style="margin-top:16px"><button type="button" class="primary" id="setClose">Fertig</button><button type="button" id="setMenu">Hauptmenü</button></div>
+</div></div>
 <div id="toasts"></div>
 
 <script src="three.min.js"></script>

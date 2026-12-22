@@ -154,3 +154,8 @@ button.sm{padding:4px 9px;font-size:.85rem}
 
 .gfxsel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gfxsel button{padding:8px 4px}.gfxsel button.on{background:var(--lemon);font-weight:700}
 @media (max-width:700px){#top>.chip:first-child{display:none}}
+#menu{overflow:auto;align-items:flex-start}#menu .card{margin:auto}
+#settings{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(30,30,50,.4);z-index:45;padding:16px;overflow:auto}
+#settings .card{margin:auto;max-width:420px;width:100%}#settings label{display:block;margin:12px 0 6px;font-weight:600}
+.setrow{margin-top:12px;font-weight:600}.setrow .on{background:#e4f6e5}
+@media (max-width:700px){#hud .spd{gap:3px}#hud .spd button.sm{padding:7px 6px;font-size:.78rem}}

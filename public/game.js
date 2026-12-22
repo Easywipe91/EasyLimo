@@ -405,7 +405,7 @@ function renderTop(){
    <div class="chip" title="${lc.n}">${lc.ic}<span class="dsk"> ${lc.n}</span></div>
    <div class="chip">${w.i} ${wk.temp}°<span class="dsk">C <small>${phase==='day'||phase==='report'?w.n:'Prognose'}</small></span></div>
    <div class="chip bars" title="Zufriedenheit und Beliebtheit am Standort"><span>😊 ${miniBar(L.sat)}</span><span>⭐ ${miniBar(L.pop,'y')}</span></div>
-   <div class="chip snd" data-snd="sfx" title="Effekte an/aus">${AU.sfxOn?'🔊':'🔇'}</div><div class="chip snd" data-snd="mus" title="Musik an/aus">${AU.musOn?'🎵':'🔕'}</div><div class="chip snd" data-snd="gfx" title="Grafik umschalten">✨<span class="dsk"> ${GFX_N[GFX.q]}</span></div>`;
+   <div class="chip snd" data-snd="sfx" title="Effekte an/aus">${AU.sfxOn?'🔊':'🔇'}</div><div class="chip snd" data-snd="mus" title="Musik an/aus">${AU.musOn?'🎵':'🔕'}</div><div class="chip snd" data-snd="set" title="Einstellungen">⚙️<span class="dsk"> Einstellungen</span></div>`;
   if(topH!==renderTop.h||!$('#top').firstChild){renderTop.h=topH;$('#top').innerHTML=topH}
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -629,8 +629,11 @@ function bindUI(){
   $('#accPass').addEventListener('keydown',e=>{if(e.key==='Enter')accGo('login')});
   $('#accLogout').onclick=async()=>{await accLogout();accMsg('Du bist abgemeldet.');renderAcc();$('#btnContinue').classList.toggle('hidden',!hasSave())};
   $('#planner').addEventListener('click',onPlanClick);
-  $('#top').addEventListener('click',e=>{const c=e.target.closest('[data-snd]');if(!c)return;if(c.dataset.snd==='gfx'){pickGfx({high:'mid',mid:'low',low:'high'}[GFX.q]);return}if(c.dataset.snd==='sfx')auSetSfx(!AU.sfxOn);else auSetMusic(!AU.musOn);renderTop()});
-  $('#gfxSel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)pickGfx(b.dataset.g)});markGfx();
+  $('#top').addEventListener('click',e=>{const c=e.target.closest('[data-snd]');if(!c)return;if(c.dataset.snd==='set'){openSet();return}if(c.dataset.snd==='sfx')auSetSfx(!AU.sfxOn);else auSetMusic(!AU.musOn);renderTop()});
+  document.querySelectorAll('.gfxsel').forEach(x=>x.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)pickGfx(b.dataset.g)}));
+  $('#bSet').onclick=openSet;$('#setClose').onclick=closeSet;$('#settings').addEventListener('click',e=>{if(e.target.id==='settings')closeSet()});
+  $('#setSfx').onclick=()=>{auSetSfx(!AU.sfxOn);markSet()};$('#setMus').onclick=()=>{auSetMusic(!AU.musOn);markSet()};
+  $('#setMenu').onclick=()=>{closeSet();saveGame();toMenu()};markGfx();
   GFX.onAuto=q=>{toast(`✨ Grafik automatisch auf „${GFX_N[q]}“ gestellt, damit es flüssig läuft.`);if(G)renderTop()};
   addEventListener('pointerdown',auStart,{passive:true});
   document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')});
@@ -648,8 +651,12 @@ function bindUI(){
 
 /* ---------- Hauptschleife ---------- */
 let lastT=0;
-function markGfx(){document.querySelectorAll('#gfxSel button').forEach(b=>b.classList.toggle('on',b.dataset.g===GFX.mode))}
-function pickGfx(q){toast(`✨ Grafik: ${q==='auto'?'Automatisch':GFX_N[q]} …`);markGfx();setTimeout(()=>{setGfx(q);markGfx();if(G)renderTop()},60)}
+let setPaused=false;
+function markSet(){$('#setSfx').textContent=(AU.sfxOn?'🔊 An':'🔇 Aus');$('#setMus').textContent=(AU.musOn?'🎵 An':'🔕 Aus');$('#setSfx').classList.toggle('on',AU.sfxOn);$('#setMus').classList.toggle('on',AU.musOn);$('#setNow').textContent='Gerade aktiv: '+GFX_N[GFX.q];$('#setMenu').classList.toggle('hidden',phase!=='plan');if(G)renderTop()}
+function openSet(){if(phase==='day'&&!paused){paused=true;setPaused=true;setSpeedUI()}markGfx();markSet();show('settings',true)}
+function closeSet(){show('settings',false);if(setPaused){setPaused=false;paused=false;setSpeedUI()}}
+function markGfx(){document.querySelectorAll('.gfxsel button').forEach(b=>b.classList.toggle('on',b.dataset.g===GFX.mode))}
+function pickGfx(q){toast(`✨ Grafik: ${q==='auto'?'Automatisch':GFX_N[q]} …`);markGfx();setTimeout(()=>{setGfx(q);markGfx();markSet()},60)}
 function loop(now){
   requestAnimationFrame(loop);
   const rdt=Math.min(.1,(now-lastT)/1000||0);lastT=now;
