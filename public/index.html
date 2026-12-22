@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Limo-Imperium 3D</title>
-<meta name="claude:search" content="Limo-Imperium 3D ist ein Wirtschaftsspiel im Stil von Lemonade Tycoon: Man führt einen Limonadenstand, kauft Zutaten, stellt Rezept und Preis ein und verkauft in acht Stadtteilen. Wetter, Nachrichten, Upgrades, Personal und Werbung beeinflussen die Kunden. Bunte 3D-Low-Poly-Grafik aus der Vogelperspektive, drehbare Kamera.">
+<meta name="claude:search" content="Limo-Imperium 3D ist ein Wirtschaftsspiel im Stil von Lemonade Tycoon: Man führt einen Limonadenstand, kauft Zutaten, stellt Rezept und Preis ein und verkauft in acht Stadtteilen. Wetter, Nachrichten, Upgrades, Personal und Werbung beeinflussen die Kunden. Gemütliche 3D-Grafik aus der Vogelperspektive, drehbare Kamera.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -39,6 +39,8 @@
       <button id="mCareer" class="on" type="button">♾️ Karriere<small>Ohne Zeitlimit</small></button>
       <button id="mChallenge" type="button">🏁 Challenge<small>30 Tage, so viel Geld wie möglich</small></button>
     </div>
+    <label>Grafik</label>
+    <div class="gfxsel" id="gfxSel"><button type="button" data-g="auto">Auto</button><button type="button" data-g="high">Hoch</button><button type="button" data-g="mid">Mittel</button><button type="button" data-g="low">Niedrig</button></div>
     <div class="row" style="margin-top:16px"><button id="btnStart" class="primary" type="button">Spiel starten</button><button id="btnContinue" type="button" class="hidden">Fortsetzen</button></div>
     <div class="help">Ziehen = Kamera drehen · Mausrad / Pinch = Zoom · Leertaste = Pause · 1/2/3 = Tempo<br>Tipp: Mit warmem Wetter schmeckt mehr Eis, bei Kälte weniger. Zufriedene Kunden machen dich beliebt!</div>
   </div>
@@ -68,6 +70,7 @@
 <script src="scene.js"></script>
 <script src="levels.js"></script>
 <script src="stand.js"></script>
+<script src="gfx.js"></script>
 <script src="audio.js"></script>
 <script src="account.js"></script>
 <script src="game.js"></script>

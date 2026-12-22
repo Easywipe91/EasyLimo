@@ -2,7 +2,7 @@
 
 Browserspiel im Stil von Lemonade Tycoon (Three.js) mit Konten und Spielständen auf dem Server.
 
-- `public/` – das Spiel (index.html, style.css, scene.js, audio.js, account.js, game.js, three.min.js)
+- `public/` – das Spiel (index.html, style.css, scene.js, levels.js, stand.js, gfx.js, audio.js, account.js, game.js, three.min.js)
 - `server/server.js` – kleiner Node-Server ohne Abhängigkeiten: liefert das Spiel aus und verwaltet Konten (Benutzername + Passwort, scrypt-Hash) und Spielstände
 - `docker-compose.yml` – Betrieb auf dem NAS, Port 7791
 

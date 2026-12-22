@@ -354,7 +354,7 @@ function processQueue(dt){
 }
 function syncMeshes(){
   if(!SIM)return;
-  for(const c of SIM.custs){const m=c.mesh;m.position.set(c.x,0,c.z);m.rotation.y=c.face;animPerson(m,c.phase,c.moving?1:0);m.position.y=c.moving?Math.abs(Math.sin(c.phase))*.05:0}
+  for(const c of SIM.custs){const m=c.mesh;m.position.set(c.x,0,c.z);{let d=(c.face-m.rotation.y)%6.2832;if(d>Math.PI)d-=6.2832;if(d<-Math.PI)d+=6.2832;m.rotation.y+=d*.2}animPerson(m,c.phase,c.moving?1:0);m.position.y=c.moving?Math.abs(Math.sin(c.phase))*.05:0}
 }
 function skipDay(){AU.mute=true;let n=0;while(phase==='day'&&n++<8000)stepSim(.05);AU.mute=false}
 
@@ -400,12 +400,13 @@ function renderTop(){
   if(!G)return;const L=G.locs[G.loc],lc=LOCS[G.loc];
   const wk=phase==='day'||phase==='report'?G.W:G.fc,w=WEATHER[wk.key];
   const dayTxt=G.mode==='challenge'?`Tag ${G.day}/30`:`Tag ${G.day}`;
-  $('#top').innerHTML=`<div class="chip"><span class="dsk">🍋 ${esc(G.name)}</span> <small>${dayTxt}</small></div>${ACC.user?`<div class="chip dsk" title="Angemeldet, Fortschritt wird im Konto gespeichert">☁️ ${esc(ACC.user)}</div>`:''}
+  const topH=`<div class="chip"><span class="dsk">🍋 ${esc(G.name)}</span> <small>${dayTxt}</small></div>${ACC.user?`<div class="chip dsk" title="Angemeldet, Fortschritt wird im Konto gespeichert">☁️ ${esc(ACC.user)}</div>`:''}
    <div class="chip cash">💰 ${money(G.cash)}</div>
    <div class="chip" title="${lc.n}">${lc.ic}<span class="dsk"> ${lc.n}</span></div>
    <div class="chip">${w.i} ${wk.temp}°<span class="dsk">C <small>${phase==='day'||phase==='report'?w.n:'Prognose'}</small></span></div>
    <div class="chip bars" title="Zufriedenheit und Beliebtheit am Standort"><span>😊 ${miniBar(L.sat)}</span><span>⭐ ${miniBar(L.pop,'y')}</span></div>
-   <div class="chip snd" data-snd="sfx" title="Effekte an/aus">${AU.sfxOn?'🔊':'🔇'}</div><div class="chip snd" data-snd="mus" title="Musik an/aus">${AU.musOn?'🎵':'🔕'}</div>`;
+   <div class="chip snd" data-snd="sfx" title="Effekte an/aus">${AU.sfxOn?'🔊':'🔇'}</div><div class="chip snd" data-snd="mus" title="Musik an/aus">${AU.musOn?'🎵':'🔕'}</div><div class="chip snd" data-snd="gfx" title="Grafik umschalten">✨<span class="dsk"> ${GFX_N[GFX.q]}</span></div>`;
+  if(topH!==renderTop.h||!$('#top').firstChild){renderTop.h=topH;$('#top').innerHTML=topH}
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -628,7 +629,9 @@ function bindUI(){
   $('#accPass').addEventListener('keydown',e=>{if(e.key==='Enter')accGo('login')});
   $('#accLogout').onclick=async()=>{await accLogout();accMsg('Du bist abgemeldet.');renderAcc();$('#btnContinue').classList.toggle('hidden',!hasSave())};
   $('#planner').addEventListener('click',onPlanClick);
-  $('#top').addEventListener('click',e=>{const c=e.target.closest('[data-snd]');if(!c)return;if(c.dataset.snd==='sfx')auSetSfx(!AU.sfxOn);else auSetMusic(!AU.musOn);renderTop()});
+  $('#top').addEventListener('click',e=>{const c=e.target.closest('[data-snd]');if(!c)return;if(c.dataset.snd==='gfx'){pickGfx({high:'mid',mid:'low',low:'high'}[GFX.q]);return}if(c.dataset.snd==='sfx')auSetSfx(!AU.sfxOn);else auSetMusic(!AU.musOn);renderTop()});
+  $('#gfxSel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)pickGfx(b.dataset.g)});markGfx();
+  GFX.onAuto=q=>{toast(`✨ Grafik automatisch auf „${GFX_N[q]}“ gestellt, damit es flüssig läuft.`);if(G)renderTop()};
   addEventListener('pointerdown',auStart,{passive:true});
   document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')});
   SC.onThunder=()=>sfx('thunder');
@@ -645,13 +648,15 @@ function bindUI(){
 
 /* ---------- Hauptschleife ---------- */
 let lastT=0;
+function markGfx(){document.querySelectorAll('#gfxSel button').forEach(b=>b.classList.toggle('on',b.dataset.g===GFX.mode))}
+function pickGfx(q){toast(`✨ Grafik: ${q==='auto'?'Automatisch':GFX_N[q]} …`);markGfx();setTimeout(()=>{setGfx(q);markGfx();if(G)renderTop()},60)}
 function loop(now){
   requestAnimationFrame(loop);
   const rdt=Math.min(.1,(now-lastT)/1000||0);lastT=now;
   if(phase==='day'&&!paused&&SIM){let rem=rdt*speed;while(rem>1e-6&&phase==='day'){const dt=Math.min(.05,rem);stepSim(dt);rem-=dt}if(SIM&&phase==='day')setDayTime(clamp(SIM.t/DAY,0,1))}
   syncMeshes();
   hudT+=rdt;if(hudT>.12){hudT=0;updateHud()}
-  sceneFrame(rdt);
+  sceneFrame(rdt);gfxAuto(rdt);
 }
 
 /* ---------- Start ---------- */

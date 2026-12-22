@@ -71,7 +71,7 @@ function buildStand(S){
     for(const x of[-W/2,0,W/2])for(const z of[-.55,.55])cyl(g,0xffffff,.1,3.3,x,0,z);
     box(g,0xfff1c9,W,3.2,.2,0,0,-1.3,false,.08);for(let i=0;i<2;i++){box(g,0xb98a5a,W-.8,.08,.35,0,1.6+i*.7,-1.1,true,.02);for(let k=0;k<9;k++)dot(g,k%2?0xffd23f:0x8bc34a,.11,-W/2+.7+k*(W-1.4)/8,1.75+i*.7,-1.05)}
     stripes(g,W+.3,2.7,3.32,.25,0x2f9e7e,.2);scallops(g,W+.3,3.08,1.6,[0x2f9e7e,0xffffff]);
-    pyr(g,0x2f7d5b,W+.6,.9,3,0,3.5,-.4);
+    pyr(g,roofM(0x2f7d5b),W+.6,.9,3,0,3.5,-.4);
     fairy(g,[-W/2,3.05,1.62],[W/2,3.05,1.62],[0xffd28a,0xff8aa8,0x8ad8ff],.35);
     for(const s of[-1,1]){box(g,0x8a5a3a,1.2,.25,.35,s*(W/2-.7),.75,.72,true,.04);for(let i=0;i<5;i++)dot(g,FLOWERS[(i+(s>0?2:0))%FLOWERS.length],.1,s*(W/2-.7)-.45+i*.22,1.02,.78)}
     for(let i=0;i<7;i++)dot(g,0xffd23f,.12,-W/2+.6+i*(W-1.2)/6,2.85-Math.sin(i/6*Math.PI)*.25,1.45);
@@ -84,7 +84,7 @@ function buildStand(S){
     box(g,wall,W,3.3,.25,0,.3,-2.7,false,.08);for(const s of[-1,1])box(g,wall,.25,3.3,3.4,s*W/2,.3,-1.05,false,.08);
     box(g,wall,W,.9,.25,0,3,.55,false,.06);for(const x of[-W/2,-W/6,W/6,W/2])box(g,trim,.28,2.7,.3,x,.3,.58,false,.05);
     for(const s of[-1,1])for(const k of[0,1]){const sh=box(g,0x5aaed6,.55,1.4,.06,s*(W/2+.35)+s*k*.6,1.6,.7,true,.03);sh.rotation.y=s*.3}
-    const rf=pyr(g,0xd9734e,W+1.2,1.9,4.6,0,3.9,-1);for(let i=0;i<6;i++)box(g,0xc4613f,W+1.25,.06,.08,0,4.05+i*.28,.9-i*.66,true,0);
+    const rf=pyr(g,roofM(0xd9734e),W+1.2,1.9,4.6,0,3.9,-1);
     box(g,0xf0e0d0,1,1.1,1,W/3,4.6,-1.6,false,.08);smoke(g,W/3,5.9,-1.6);
     const lemon=dyn(new THREE.Group());lemon.position.set(-W/4,6.1,-1);g.add(lemon);eLo(lemon,0xffd23f,1.6,1.15,1.15,0,0,0,false);dot(lemon,0xffd23f,.18,.85,0,0,false);dot(lemon,0xffd23f,.15,-.83,0,0,false);eLo(lemon,0x4caf50,.6,.1,.35,0,.6,.1,false).rotation.z=.4;
     standAnims.push((dt,t)=>{lemon.rotation.y=Math.sin(t*.6)*.3;lemon.position.y=6.1+Math.sin(t*1.2)*.08});
@@ -142,9 +142,9 @@ function buildStand(S){
   // ---- Verkäufer
   const sxs=servers===1?[0]:servers===2?[-1.4,1.4]:[-2.4,0,2.4];const team=[];
   const looks=[{skin:0xf1c27d,hair:0x6b3f1d,long:true},{skin:0xc68642,hair:0x1d1d1d},{skin:0xf5d0a9,hair:0xd8a94a}];
-  sxs.forEach((x,i)=>{const p=makePerson({body:cl>=3?0xfff3c4:0xffffff,...looks[i],hat:'cap',capc:cl>=4?0x2f9e7e:0xffd23f,scale:1.05});p.position.set(x,0,cl===4?-.65:-.55);g.add(p);team.push(p)});SC.server=team[0];
-  if(F.cashier){const p=makePerson({body:0x3b82f6,skin:0xe0a96d,hair:0x2b1d14,scale:1.05});p.position.set(Math.min(W/2-.9,2.8),0,-1.1);g.add(p)}
-  let helper=null;if(F.helper){helper=makePerson({body:0x4caf50,skin:0xf5d0a9,hair:0x8a5a2b,scale:1.05,hat:'cap',capc:0x4caf50});helper.position.set(-W/2+.9,0,-1.2);g.add(helper)}
+  sxs.forEach((x,i)=>{const p=makePerson({body:cl>=3?0xfff3c4:0xffffff,...looks[i],apron:cl>=4?0x2f9e7e:cl>=1?0x4caf50:0xe5a93a,hat:'cap',capc:cl>=4?0x2f9e7e:0xffd23f,scale:1.05});p.position.set(x,0,cl===4?-.65:-.55);g.add(p);team.push(p)});SC.server=team[0];
+  if(F.cashier){const p=makePerson({body:0x3b82f6,skin:0xe0a96d,hair:0x2b1d14,apron:0xffd23f,scale:1.05});p.position.set(Math.min(W/2-.9,2.8),0,-1.1);g.add(p)}
+  let helper=null;if(F.helper){helper=makePerson({body:0x4caf50,skin:0xf5d0a9,hair:0x8a5a2b,apron:0xffffff,scale:1.05,hat:'cap',capc:0x4caf50});helper.position.set(-W/2+.9,0,-1.2);g.add(helper)}
   standAnims.push((dt,t)=>{
     team.forEach((s,i)=>{animPerson(s,0,0);s.userData.armR.rotation.x=-.5+Math.sin(t*3+i)*.15*(SC.serving?1:0);s.position.y=Math.abs(Math.sin(t*2.2+i))*.03});
     if(helper){const m=SC.making?1:0;animPerson(helper,0,0);helper.userData.armL.rotation.x=-.9+Math.sin(t*10)*.4*m;helper.userData.armR.rotation.x=-.9-Math.sin(t*10)*.4*m}

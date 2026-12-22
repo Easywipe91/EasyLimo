@@ -44,7 +44,7 @@ function tileTex(c1,c2,grout,rep,kind){
   for(let i=0;i<300;i++){x.fillStyle='rgba(0,0,0,'+Math.random()*.05+')';x.fillRect(Math.random()*256,Math.random()*256,3,3)}
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;
 }
-function plaza(g,x0,z0,x1,z1,c1,c2,grout,kind,scale){const w=x1-x0,d=z1-z0;const m=new THREE.MeshStandardMaterial({map:tileTex(c1,c2,grout,[w/(scale||6),d/(scale||6)],kind),roughness:.85,envMapIntensity:.3});box(g,m,w,.05,d,(x0+x1)/2,0,(z0+z1)/2,true,0);paved(x0,z0,x1,z1)}
+function plaza(g,x0,z0,x1,z1,c1,c2,grout,kind,scale){const w=x1-x0,d=z1-z0;const m=groundMat(new THREE.MeshStandardMaterial({map:tileTex(c1,c2,grout,[w/(scale||6),d/(scale||6)],kind),roughness:.85,envMapIntensity:.3}),'path');box(g,m,w,.05,d,(x0+x1)/2,0,(z0+z1)/2,true,0);paved(x0,z0,x1,z1)}
 
 /* ---------- Gäste genießen Limo neben dem Stand ---------- */
 function drinkers(g,x,z,R,n,umb){
@@ -58,7 +58,7 @@ function aboard(g,x,z,ry,txt){ // Kreidetafel-Aufsteller
   const f=box(b,0x8a5a3a,.8,1.1,.06,0,.15,.22,false,.02);f.rotation.x=-.2;const pl=new THREE.Mesh(G_PLANE,m);pl.scale.set(.66,.92,1);pl.position.set(0,.72,.29);pl.rotation.x=-.2;b.add(pl);
   const bk=box(b,0x8a5a3a,.8,1.1,.06,0,.15,-.22,false,.02);bk.rotation.x=.2;blockC(x,z,.6);
 }
-function lemonTree(g,x,z,R){pot(g,x,z,R,1.5);const t=new THREE.Group();t.position.set(x,0,z);g.add(t);cylLo(t,0x7a5230,.07,1.1,0,.7,0,false);[[0,2,0,.7],[.35,1.8,.2,.5],[-.3,1.85,-.15,.55]].forEach(([a,b,c,r])=>dot(t,0x4f9e4a,r,a,b,c,false));for(let i=0;i<7;i++){const a=R()*6.28,h=1.6+R()*.7;dot(t,0xffd23f,.1,Math.cos(a)*.6,h,Math.sin(a)*.6)}}
+function lemonTree(g,x,z,R){pot(g,x,z,R,1.5);const t=new THREE.Group();t.position.set(x,0,z);g.add(t);cylLo(t,0x7a5230,.07,1.1,0,.7,0,false);[[0,2,0,.7],[.35,1.8,.2,.5],[-.3,1.85,-.15,.55]].forEach(([a,b,c,r])=>add(t,ball1(),0x4f9e4a,r*2.1,r*2,r*2.1,a,b,c));for(let i=0;i<7;i++){const a=R()*6.28,h=1.6+R()*.7;dot(t,0xffd23f,.1,Math.cos(a)*.6,h,Math.sin(a)*.6)}}
 function crates(g,x,z,R){for(let i=0;i<3;i++){const y=i===2?.5:0,xx=x+(i===1?.75:0)+(i===2?.37:0);box(g,0xb98a5a,.7,.5,.5,xx,y,z,false,.04);for(let k=0;k<5;k++)dot(g,i===1?0x8bc34a:0xffd23f,.1,xx-.22+k*.11,y+.5,z+(R()-.5)*.25)}blockC(x+.4,z,.8)}
 function standDressing(g,R,kind){
   const urban=kind==='urban';
@@ -125,7 +125,7 @@ function treeS(g,x,z,s,R,kind){ // Baum mit Platzprüfung
   if(!tryPut(x,z,1.3*s))return null;
   const k=kind||(R()<.35?'pine':'fluff');
   if(k==='pine')return pineTree(g,x,z,s,R);
-  if(k==='birch'){const t=new THREE.Group();cyl(t,0xf0ede6,.14*s,2.6*s,0,0,0);for(let i=0;i<4;i++)box(t,0x2b2b2b,.08*s,.05*s,.3*s,.12*s,(.5+i*.5)*s,0,true,.01);[[0,3.1,0,1],[.5,2.7,.2,.75],[-.45,2.8,-.1,.8]].forEach(([a,b,c,r])=>sph(t,pickA([0x9bd36a,0x8cc75f,0xa8dc78],R),r*s,a*s,b*s,c*s));t.position.set(x,0,z);g.add(t);if(nearSway(x,z)){sway.push([t,R()*6]);t.userData.dyn=true}return t}
+  if(k==='birch'){const t=new THREE.Group();cyl(t,0xf0ede6,.14*s,2.6*s,0,0,0);for(let i=0;i<4;i++)box(t,0x2b2b2b,.08*s,.05*s,.3*s,.12*s,(.5+i*.5)*s,0,true,.01);[[0,3.1,0,1],[.5,2.7,.2,.75],[-.45,2.8,-.1,.8]].forEach(([a,b,c,r])=>add(t,ball1(),pickA([0x9bd36a,0x8cc75f,0xa8dc78],R),r*2.1*s,r*2*s,r*2.1*s,a*s,b*s,c*s));t.position.set(x,0,z);g.add(t);if(nearSway(x,z)){sway.push([t,R()*6]);t.userData.dyn=true}return t}
   return fluffTree(g,x,z,s,pickA([0x58b85f,0x6cc56e,0x4aa655,0x7cc760],R),R);
 }
 const nearSway=(x,z)=>Math.abs(x)<36&&z>-30&&z<26;
@@ -169,7 +169,7 @@ function striped(p,x,z,w,d,c1,R,goods){ // Marktbude mit gestreiftem Dach
 }
 function fountain(p,x,z,s){
   s=s||1;const g=new THREE.Group();g.position.set(x,0,z);p.add(g);
-  cyl(g,0xd8d2c4,2.4*s,.6*s,0,0,0);const w=cylLo(g,0x5bb8e8,2.15*s,.02,0,.52*s,0,true);w.material=new THREE.MeshStandardMaterial({color:C(0x5bb8e8),roughness:.05,metalness:.2,envMapIntensity:1.3});
+  cyl(g,0xd8d2c4,2.4*s,.6*s,0,0,0);const w=cylLo(g,0x5bb8e8,2.15*s,.02,0,.61*s,0,true);w.material=waterMat('fount',x,z,2.15*s,2.15*s);
   cyl(g,0xd8d2c4,.3*s,1.6*s,0,0,0);cyl(g,0xd8d2c4,.9*s,.18*s,0,1.5*s,0);cyl(g,0xd8d2c4,.18*s,.7*s,0,1.6*s,0);dot(g,0xd8d2c4,.22*s,0,2.35*s,0,false);
   const dm=new THREE.MeshStandardMaterial({color:C(0xbfe8ff),transparent:true,opacity:.75,roughness:.1});
   const drops=[];for(let i=0;i<14;i++){const d=new THREE.Mesh(G_LO,dm);d.scale.setScalar(.12*s);g.add(d);drops.push([d,i/14*Math.PI*2,i/14])}
@@ -183,8 +183,8 @@ function balloonsCluster(p,x,z,R,n){const g=dyn(new THREE.Group());g.position.se
 /* ---------- Häuser ---------- */
 function cozyHouse(p,x,z,w,d,h,wall,roof,R,ry,o){
   o=o||{};const g=new THREE.Group();g.userData.keep=true;g.position.set(x,0,z);g.rotation.y=ry||0;p.add(g);
-  box(g,0xb9b2a5,w+.3,.35,d+.3,0,0,0,true,.08);box(g,wall,w,h,d,0,.3,0,false,.22);
-  const r=pyr(g,roof,w*1.25,h*.62,d*1.3,0,h+.3,0);
+  box(g,0xb9b2a5,w+.3,.35,d+.3,0,0,0,true,.08);box(g,wallM(wall),w,h,d,0,.3,0,false,.22);
+  const r=pyr(g,roofM(roof),w*1.25,h*.62,d*1.3,0,h+.3,0);
   box(g,roof,w*1.18,.18,d*1.22,0,h+.26,0,true,.08);
   const chx=w*.26*(R()<.5?-1:1);box(g,0xa0564a,.7,1.6,.7,chx,h+.4,-d*.12,false,.08);box(g,0x7b3f36,.85,.15,.85,chx,h+2,-d*.12,true,.04);
   if(o.smoke!==false)smoke(g,chx,h+2.2,-d*.12);
@@ -393,14 +393,14 @@ function buildPlay(g,R){
   benchS(g,-12,-2.5,Math.PI);sitter(g,-12.3,.62,-2.5,Math.PI,'adult');sitter(g,-11.5,.62,-2.6,Math.PI,'senior');
   benchS(g,12,-2.5,Math.PI);sitter(g,12.2,.62,-2.5,Math.PI,'adult');
   // Kinderwagen
-  const st=new THREE.Group();st.position.set(10.2,0,-2.2);g.add(st);eLo(st,0x6b7a99,.9,.6,1.2,0,.75,0,false);cylLo(st,0x222831,.15,.06,.35,.15,.4);cylLo(st,0x222831,.15,.06,-.35,.15,.4);rod(st,0x444,[0,.9,-.6],[0,1.2,-.9],.03);blockC(10.2,-2.2,.8);
+  const st=new THREE.Group();st.position.set(15,0,-2.2);g.add(st);eLo(st,0x6b7a99,.9,.6,1.2,0,.75,0,false);cylLo(st,0x222831,.15,.06,.35,.15,.4);cylLo(st,0x222831,.15,.06,-.35,.15,.4);rod(st,0x444,[0,.9,-.6],[0,1.2,-.9],.03);blockC(15,-2.2,.8);
   picnic(g,18,2,0,R,2);kidKite(g,-22,3,R);
   for(const x of[-28,-17,17,28])lantern2(g,x,6.8);
   butterflies(g,8,[-30,30,-4,6],R);
   // Vordergrund: Wiese mit Weg und Teich
   pathLine(g,[[-50,17],[-30,15.5],[-10,17],[10,15.5],[30,17],[50,16]],2,0xe0d2a8);
   walker(g,[[-50,16.4],[50,16.2]],'adult',1.2,.3,{loop:false,dog:0xf2f2f2});walker(g,[[50,16.6],[-50,16.8]],'senior',.9,.1,{loop:false});
-  const pd=add(g,G_CIRC,0x3f9fe0,14,1,8,-18,.03,23,true);pd.material=new THREE.MeshStandardMaterial({color:C(0x3f9fe0),roughness:.08,metalness:.1});cylLo(g,0xc9b785,7.3,.03,-18,0,23);blockC(-18,23,6.5);
+  const pd=add(g,G_CIRC,0x3f9fe0,14,1,8,-18,.03,23,true);pd.material=waterMat('pond',-18,23,7,4);add(g,G_CIRC,0xc9b785,15.4,1,9.2,-18,.02,23,true);blockC(-18,23,6.5);
   for(let i=0;i<5;i++)eLo(g,0x4caf50,.7,.03,.6,-20+R()*5,.05,21+R()*4);
   benchS(g,0,20,Math.PI);flowerBed(g,12,21,3,2,R);flowerBed(g,-4,24,2.5,2.5,R,true);
   fill(R,22,[-60,60,19,45],1.5,(x,z)=>treeS(g,x,z,1+R()*.5,R));
@@ -419,7 +419,7 @@ function buildPark(g,R){
   patches(g,R,40,[-60,60,-35,35],LAWN);
   // Teich
   const PX=-13,PZ=-15;
-  const pond=add(g,G_CIRC,0x3f9fe0,22,1,14,PX,.03,PZ,true);pond.material=new THREE.MeshStandardMaterial({color:C(0x3f9fe0),roughness:.06,metalness:.15,envMapIntensity:1.4});
+  const pond=add(g,G_CIRC,0x3f9fe0,22,1,14,PX,.03,PZ,true);pond.material=waterMat('pond',PX,PZ,11,7);
   const rim=add(g,G_CIRC,0xc9b785,23.4,1,15.4,PX,.015,PZ,true);blockC(PX,PZ,10.5);blockC(PX-5,PZ,7);blockC(PX+5,PZ,7);
   for(let i=0;i<14;i++){const a=R()*6.28,r=R()*.8;const l=add(g,G_CIRC,0x4caf50,.9,1,.9,PX+Math.cos(a)*9*r,.05,PZ+Math.sin(a)*5.6*r,true);if(R()<.3)dot(g,0xff9ac2,.1,l.position.x,.12,l.position.z)}
   for(let i=0;i<22;i++){const a=R()*6.28;const x=PX+Math.cos(a)*11,z=PZ+Math.sin(a)*7;cylLo(g,0x6a9a4a,.04,.9+R()*.6,x,0,z);eLo(g,0x7a5230,.1,.3,.1,x,1.2,z)}
@@ -465,16 +465,15 @@ function palmTree(p,x,z,s,R){
   if(!tryPut(x,z,1*s))return;const t=new THREE.Group();t.position.set(x,0,z);p.add(t);
   const lean=(R()-.5)*.5;let px=0,py=0;for(let i=0;i<6;i++){const nx=px+lean*.35*s*(i/3),ny=py+.9*s;rod(t,i%2?0xa0713f:0x8a6232,[px,py,0],[nx,ny,0],(.24-i*.02)*s);px=nx;py=ny}
   for(let i=0;i<3;i++)dot(t,0x6b4423,.2*s,px+(i-1)*.18*s,py-.15*s,(i%2-.5)*.2*s,false);
-  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+R()*.3;let q=[px,py,0];for(let k=1;k<=4;k++){const r=k*.72*s,droop=k*k*.1*s;const n=[px+Math.cos(a)*r,py+.3*s-droop,Math.sin(a)*r];const l=eLo(t,k%2?0x3aa85a:0x47b866,.95*s,.12*s,(1.05-k*.15)*s,(q[0]+n[0])/2,(q[1]+n[1])/2,(q[2]+n[2])/2,false);l.rotation.y=-a;l.rotation.z=-(Math.atan2(n[1]-q[1],.75*s));q=n}}
+  add(t,palmCrown(),leafM(pickA([0x4bb35a,0x3fa552],R)),s,s,s,px,py,0).rotation.y=R()*6;
   if(nearSway(x,z)){sway.push([t,R()*5]);t.userData.dyn=true}
 }
 function umbrella(p,x,z,col,R){const u=new THREE.Group();u.position.set(x,0,z);u.rotation.z=(R()-.5)*.15;p.add(u);cylLo(u,0xeeeeee,.05,2.8,0,0,0,false);const c=cone(u,col,2,.8,0,2.45,0);c.scale.y=.8;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(u,G_CONE,i%2?0xffffff:col,.5,.3,.05,Math.cos(a)*1.95,2.35,Math.sin(a)*1.95,true).rotation.set(Math.PI,0,0)}blockC(x,z,.6)}
 function buildBeach(g,R){
-  const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,110,90,26),new THREE.MeshStandardMaterial({color:C(0x0f86c4),roughness:.3,metalness:.0,envMapIntensity:.9}));
-  sea.rotation.x=-Math.PI/2;sea.position.set(0,.02,-75);sea.receiveShadow=true;g.add(dyn(sea));
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(400,110,90,26),waterMat('sea'));
+  sea.rotation.x=-Math.PI/2;sea.position.set(0,.06,-75);sea.receiveShadow=true;g.add(dyn(sea));
   const sp=sea.geometry.attributes.position,base=Float32Array.from(sp.array);let fr=0;
-  worldAnims.push((dt,t)=>{if((fr++&1))return;for(let i=0;i<sp.count;i++){const x=base[i*3],y=base[i*3+1];sp.setZ(i,Math.sin(x*.08+t*.9)*.25+Math.cos(y*.2+t*.7)*.2)}sp.needsUpdate=true;sea.geometry.computeVertexNormals()});
-  const shallow=add(g,G_PLANE,0x5fd0e0,400,8,1,0,.04,-23.5,true);shallow.rotation.x=-Math.PI/2;shallow.material=new THREE.MeshStandardMaterial({color:C(0x6ad6dc),transparent:true,opacity:.7,roughness:.2});
+  worldAnims.push((dt,t)=>{if((fr++&1))return;for(let i=0;i<sp.count;i++){const x=base[i*3],y=base[i*3+1];sp.setZ(i,Math.min(1,Math.max(0,(y+44)<0?1:(55-y)/40))*(.25+Math.sin(x*.08+t*.9)*.14+Math.cos(y*.2+t*.7)*.11))}sp.needsUpdate=true;sea.geometry.computeVertexNormals()});
   const foam=dyn(box(g,0xffffff,400,.05,1.4,0,.03,-20,true,.02));worldAnims.push((dt,t)=>{foam.position.z=-20+Math.sin(t*.9)*1.1});
   blockR(-999,-200,999,-19);
   ell(g,0x7fb888,60,14,24,60,-2,-120,true);ell(g,0x6aa070,30,10,16,70,-1,-124,true);
@@ -535,7 +534,7 @@ function buildMall(g,R){
   // Gebäude
   const mallG=new THREE.Group();mallG.userData.keep=true;g.add(mallG);{const g=mallG;
   box(g,0xf3e8d9,62,12,12,0,0,-32,false,.35);box(g,0xdccfba,62,1.2,12.4,0,12,-32,true,.3);
-  const glass=new THREE.MeshStandardMaterial({color:C(0x7fc4ee),emissive:C(0xffd9a0),emissiveIntensity:0,roughness:.05,metalness:.4,envMapIntensity:1.6});LIGHT_MATS.push([glass,.8,0,1]);
+  const glass=new THREE.MeshStandardMaterial({color:C(0x7fc4ee),emissive:C(0xffd9a0),emissiveIntensity:0,roughness:.05,metalness:.4,envMapIntensity:1.6});windowFx(glass,'1.7');LIGHT_MATS.push([glass,.8,0,1]);
   for(let i=-4;i<=4;i++)box(g,glass,6,6.5,.2,i*6.8,.4,-25.9,true,.05);
   box(g,0x3b82f6,62,1.4,.4,0,8.6,-25.8,true,.1);box(g,0xffd23f,12,2.4,.5,0,9.4,-25.6,true,.15);
   box(g,0xe5484d,9,.4,3.4,0,4.4,-24.2,false,.15);[-4.2,4.2].forEach(x=>cylLo(g,0x555b66,.12,4.4,x,0,-22.7,false));blockR(-31,-38,31,-25);
@@ -598,7 +597,7 @@ function buildStadium(g,R){
   // Fans
   const team=[0xe5484d,0x3b82f6];
   const fan=(gk,i)=>{const p=personForGroup(gk);p.traverse(n=>{});return p};
-  for(let i=0;i<7;i++){const x=-30+R()*60,z=-20+R()*14;if(isFree(x,z,.6)){const s=stander(g,x,z,R()*6,pickA(['adult','teen','sport'],R),R()<.4?'cheer':null);s.children.forEach(c=>{if(c.material&&c.material!==blobMat&&c.position.y>.7&&c.position.y<.9)c.material=M(pickA(team,R))})}}
+  for(let i=0;i<7;i++){const x=-30+R()*60,z=-20+R()*14;if(isFree(x,z,.6)){TEAM=pickA(team,R);const s=stander(g,x,z,R()*6,pickA(['adult','teen','sport'],R),R()<.4?'cheer':null);TEAM=null}}
   for(let i=0;i<6;i++)walker(g,[[-44+i*14,12.5],[-12+i*5,-30]],pickA(['adult','teen','sport'],R),1.4,R(),{loop:false});
   // Wimpelketten & Fahnen
   for(let x=-36;x<36;x+=12)bunting(g,[x,4.5,-1],[x+12,4.5,-1],[0xe5484d,0xffffff,0x3b82f6,0xffd23f],.8);
@@ -701,7 +700,7 @@ function buildFair(g,R){
   striped(g,36,-18,4,3,0xa855f7,R,(t,w,d)=>{for(let i=0;i<3;i++)for(let j=0;j<2;j++)eLo(t,pickA([0xff8ac2,0x8ad8ff,0xffd23f],R),.5,.6,.5,-1+i,1.6+j*.65,-.6,false)});
   foodTruck(g,4,-18,0,0xff7ab8,R);
   // Heuballen & Sitzgruppen
-  [[-6,-1,0],[-4.4,-1.8,1.2],[10,-1.5,.2],[26,-12,1.1]].forEach(([a,b,r])=>hayBale(g,a,b,r));sitter(g,-6.2,.8,-1,0,'teen');sitter(g,10,.8,-1.5,.2,'kid');
+  [[-6,-1,0],[-4.4,-1.8,1.2],[16,-1.8,.2],[26,-12,1.1]].forEach(([a,b,r])=>hayBale(g,a,b,r));sitter(g,-6.2,.8,-1,0,'teen');sitter(g,16,.8,-1.8,.2,'kid');
   for(let i=0;i<3;i++)cafeTable(g,-36+i*3.6,-12,R,i!==1?2:1);
   balloonsCluster(g,22,1.5,R,9);stander(g,22.6,1.8,-.3,'senior');
   // Lichterketten über den Wegen
@@ -767,9 +766,9 @@ function treeWall(g,R,r0,r1,n,arc,cols,pal){
     if(pal){pines.push([x,0,z,s,s,s,R()*6]);continue}
     if(R()<.3){pines.push([x,0,z,s,s*1.2,s,R()*6]);continue}
     trunks.push([x,s*1.2,z,.35*s,2.4*s,.35*s]);const c=pickA(cols,R);(byCol[c]=byCol[c]||[]).push([x,s*3,z,3.4*s,3*s,3.4*s],[x+.8*s,s*2.5,z+.5*s,2.4*s,2.2*s,2.4*s])}
-  instanced(g,G_CYLLO,0x7a5230,trunks,false);for(const c in byCol)instanced(g,G_LO,+c,byCol[c],false);
+  instanced(g,G_CYLLO,0x7a5230,trunks,false);for(const c in byCol)instanced(g,ballFar(),+c,byCol[c],false);
   if(pal){const tr=[],lf=[];pines.forEach(p=>{tr.push([p[0],p[3]*2.6,p[2],.3*p[3],5.2*p[3],.3*p[3]]);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;lf.push([p[0]+Math.cos(a)*1.2*p[3],5.1*p[3],p[2]+Math.sin(a)*1.2*p[3],2.6*p[3],.25*p[3],1*p[3],-a])}});instanced(g,G_CYLLO,0x9a6a3a,tr);instanced(g,G_LO,0x3aa85a,lf)}
-  else{const cn=[],tr=[];pines.forEach(p=>{tr.push([p[0],.6*p[3],p[2],.3*p[3],1.2*p[3],.3*p[3]]);cn.push([p[0],1.2*p[3]+1.6*p[4],p[2],2.6*p[3],3.2*p[4],2.6*p[3]],[p[0],1.2*p[3]+3.4*p[4],p[2],1.8*p[3],2.4*p[4],1.8*p[3]])});instanced(g,G_CYLLO,0x7a5230,tr);instanced(g,G_CONE,0x2f7d4a,cn)}
+  else{const cn=[],tr=[];pines.forEach(p=>{tr.push([p[0],.6*p[3],p[2],.3*p[3],1.2*p[3],.3*p[3]]);cn.push([p[0],1.2*p[3]+1.6*p[4],p[2],2.6*p[3],3.2*p[4],2.6*p[3]],[p[0],1.2*p[3]+3.4*p[4],p[2],1.8*p[3],2.4*p[4],1.8*p[3]])});instanced(g,G_CYLLO,0x7a5230,tr);instanced(g,GFX.q==='low'?G_CONE:jagCone(),0x2f7d4a,cn)}
 }
 // Häuserdächer zwischen den Bäumen
 function houseWall(g,R,r0,r1,n,arc){

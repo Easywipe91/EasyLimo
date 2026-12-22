@@ -151,3 +151,6 @@ button.sm{padding:4px 9px;font-size:.85rem}
 #accIn{padding:10px 0 4px}
 #accMsg.err{color:#c0392b}
 .pips{display:inline-flex;gap:4px}.pips i{width:10px;height:10px;border-radius:50%;background:#e3e6ee;display:block}.pips i.on{background:var(--lemon-d,#f2b705);box-shadow:0 0 0 2px #fff3c4}
+
+.gfxsel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gfxsel button{padding:8px 4px}.gfxsel button.on{background:var(--lemon);font-weight:700}
+@media (max-width:700px){#top>.chip:first-child{display:none}}
