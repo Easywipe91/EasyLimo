@@ -159,3 +159,9 @@ button.sm{padding:4px 9px;font-size:.85rem}
 #settings .card{margin:auto;max-width:420px;width:100%}#settings label{display:block;margin:12px 0 6px;font-weight:600}
 .setrow{margin-top:12px;font-weight:600}.setrow .on{background:#e4f6e5}
 @media (max-width:700px){#hud .spd{gap:3px}#hud .spd button.sm{padding:7px 6px;font-size:.78rem}}
+/* mittlere Breite, z. B. eingebettet auf der Homepage: Leiste einzeilig, damit der Planer nichts verdeckt */
+@media (min-width:701px) and (max-width:1320px){
+  #top{flex-wrap:nowrap;gap:6px}#top>.chip{flex:none;padding:6px 10px;font-size:.84rem;white-space:nowrap}
+  #top small,#top .snd .dsk{display:none}#top>.chip:first-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:701px) and (max-width:900px){#top>.chip:first-child{display:none}#top .chip .dsk{display:none}}
